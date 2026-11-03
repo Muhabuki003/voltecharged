@@ -76,13 +76,31 @@
 @media(max-width:900px){.spec-wrap{grid-template-columns:1fr}}
 @media(max-width:640px){.strip-card{width:196px;height:344px}.cross .cimg{width:84px;height:84px}}
 </style>
+<!-- vc-mark:start -->
+<style id="vc-logo-css">
+nav .logo,.site-head .logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none}
+nav .logo img.logo-mark,.logo img.logo-mark{height:30px;width:auto;display:block;flex:none;
+  filter:drop-shadow(0 1px 2px rgba(61,44,50,.10))}
+footer .f-logo,.f-logo{display:flex;flex-direction:column;align-items:center;gap:12px}
+footer .f-logo img.f-mark,.f-logo img.f-mark{height:58px;width:auto;display:block;opacity:.95}
+@media (max-width:640px){
+  nav .logo img.logo-mark,.logo img.logo-mark{height:26px}
+  footer .f-logo img.f-mark,.f-logo img.f-mark{height:48px}
+}
+</style>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#fdf6f8">
+<!-- vc-mark:end -->
 </head>
 <body>
 
 <div class="grain"></div>
 
 <nav id="nav">
-  <a class="logo" href="index.html">volte<em>charged</em></a>
+  <a class="logo" href="index.html"><img class="logo-mark" src="assets/vc-mark.png" alt="" width="42" height="30" decoding="async"><span>volte<em>charged</em></span></a>
   <div class="links">
     <a href="blender.html">Blender</a>
     <a href="soft-serve.html">Soft Serve</a>
@@ -361,7 +379,7 @@
 </section>
 
 <footer>
-  <div class="f-logo">voltecharged</div>
+  <div class="f-logo"><img class="f-mark" src="assets/vc-mark.png" alt="Voltecharged" width="80" height="58" loading="lazy" decoding="async"><span>voltecharged</span></div>
   <div class="f-tag">blend in color, live in motion.</div>
   <div class="f-links">
     <a href="blender.html">Portable Blender</a>
