@@ -1,2288 +1,294 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>document.documentElement.classList.add('js')</script>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>voltecharged — Portable Blender · Blend in color, live in motion</title>
-<meta name="description" content="The voltecharged portable blender. 200W of ice-crushing power, USB-C rechargeable, 400ml of pure color. Blend anywhere, sip anywhere.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-<style>
-/* ============ RESET / TOKENS ============ */
-*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
-:root{
-  --cream:#fdf6f8;
-  --blush:#f0b3c1;
-  --blush-soft:#fce4e9;
-  --rose:#d47287;
-  --rose-deep:#b85a6f;
-  --ink:#3d2c32;
-  --muted:#8a7a80;
-  --line:rgba(232,203,210,.35);
-  --hero-bg:#eba8b7;
-  --hero-ink:#3d2c32;
-  --hero-sub:rgba(61,44,50,.72);
-  /* tri-tone palette pulled straight from the hero's panning backgrounds */
-  --forest:#2e4a3a;
-  --forest-mid:#3f6b52;
-  --forest-soft:#e3ece5;
-  --forest-ink:#f6f0e6;
-  --sand:#e8e1d6;
-  --sand-soft:#f2ede4;
-  --sand-deep:#a98a63;
-  --ease:cubic-bezier(.4,0,.2,1);
-  --ease-out:cubic-bezier(.16,1,.3,1);
-}
-html{scroll-behavior:smooth}
-html.lenis{height:auto;scroll-behavior:auto}
-.lenis.lenis-smooth{scroll-behavior:auto}
-body{
-  font-family:'DM Sans',system-ui,sans-serif;
-  background:var(--cream);
-  color:var(--ink);
-  -webkit-font-smoothing:antialiased;
-  overflow-x:hidden;
-}
-img{display:block;max-width:100%}
-a{color:inherit;text-decoration:none}
-button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
-::selection{background:var(--rose);color:#fff}
-section{scroll-margin-top:70px}
-
-/* ============ GRAIN ============ */
-.grain{
-  position:fixed;inset:0;pointer-events:none;z-index:200;opacity:.35;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
-  background-size:200px 200px;
-}
-
-/* ============ NAV ============ */
-nav{
-  position:fixed;top:0;left:0;right:0;z-index:150;
-  display:flex;align-items:center;justify-content:space-between;
-  padding:18px clamp(18px,4vw,44px);
-  color:var(--hero-ink);
-  transition:background .45s var(--ease),color .65s var(--ease),box-shadow .45s var(--ease),padding .45s var(--ease);
-}
-nav.solid{
-  background:rgba(253,246,248,.88);
-  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  color:var(--ink);
-  box-shadow:0 1px 0 var(--line);
-  padding-top:12px;padding-bottom:12px;
-}
-nav .logo{font-family:'Playfair Display',serif;font-size:23px;font-weight:600;letter-spacing:-.01em}
-nav .logo em{font-style:italic;opacity:.65}
-nav .links{display:flex;gap:30px;align-items:center}
-nav .links a{
-  font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
-  opacity:.72;transition:opacity .2s;position:relative;
-}
-nav .links a:hover{opacity:1}
-nav .links a::after{
-  content:'';position:absolute;left:0;bottom:-5px;height:1.5px;width:0;
-  background:currentColor;transition:width .3s var(--ease-out);
-}
-nav .links a:hover::after{width:100%}
-nav .cart-btn{
-  padding:10px 22px;border-radius:24px;
-  background:linear-gradient(135deg,var(--blush),var(--rose));
-  color:#fff;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
-  transition:transform .2s,box-shadow .2s;box-shadow:0 4px 18px rgba(212,114,135,.3);
-}
-nav .cart-btn:hover{transform:scale(1.05);box-shadow:0 8px 26px rgba(212,114,135,.45)}
-@media(max-width:820px){nav .links a{display:none}}
-
-/* ============ HERO ============ */
-.hero{
-  position:relative;width:100%;height:100vh;min-height:620px;overflow:hidden;
-  background:var(--hero-bg);
-  transition:background-color .65s var(--ease);
-}
-.hero .ghost{
-  position:absolute;inset-inline:0;top:13%;
-  display:flex;justify-content:center;pointer-events:none;user-select:none;z-index:2;
-  font-family:'Anton',sans-serif;
-  font-size:clamp(90px,23vw,330px);
-  line-height:1;text-transform:uppercase;letter-spacing:-.02em;white-space:nowrap;
-  color:#fff;
-  transition:opacity .3s var(--ease);
-}
-.hero .ghost.swap{opacity:0}
-.hero .carousel{position:absolute;inset:0;z-index:3}
-.hero .item{
-  position:absolute;
-  transform-origin:50% 100%;
-  transition:left .65s var(--ease),bottom .65s var(--ease),height .65s var(--ease),
-             transform .65s var(--ease),filter .65s var(--ease),opacity .65s var(--ease);
-  will-change:transform,filter,opacity,left;
-}
-.hero .item img{
-  height:100%;width:auto;max-width:none;object-fit:contain;object-position:bottom center;
-  -webkit-user-drag:none;user-select:none;
-  filter:drop-shadow(0 34px 44px rgba(61,30,38,.28));
-}
-.hero .item[data-role="center"]{left:50%;bottom:0;height:72%;transform:translateX(-50%) scale(1.28);filter:blur(0);opacity:1;z-index:20}
-.hero .item[data-role="left"]{left:29%;bottom:11%;height:25%;transform:translateX(-50%) scale(1);filter:blur(2px);opacity:.9;z-index:10}
-.hero .item[data-role="right"]{left:71%;bottom:11%;height:25%;transform:translateX(-50%) scale(1);filter:blur(2px);opacity:.9;z-index:10}
-.hero .hud{
-  position:absolute;z-index:60;color:var(--hero-ink);
-  transition:color .65s var(--ease);
-}
-.hero .hud-tl{top:96px;left:clamp(18px,4vw,44px);font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;opacity:.85}
-.hero .hud-bl{bottom:clamp(22px,7vh,72px);left:clamp(18px,4vw,64px);max-width:340px}
-.hero .hud-bl .kick{font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;opacity:.7;margin-bottom:8px}
-.hero .hud-bl h2{
-  font-family:'Anton',sans-serif;font-weight:400;
-  font-size:clamp(26px,3.4vw,44px);line-height:1.02;text-transform:uppercase;letter-spacing:-.01em;
-  margin-bottom:10px;
-}
-.hero .hud-bl p{font-size:13.5px;line-height:1.65;color:var(--hero-sub);margin-bottom:20px;transition:color .65s var(--ease)}
-.hero .controls{display:flex;align-items:center;gap:14px}
-.hero .arrow{
-  width:52px;height:52px;border-radius:50%;
-  border:2px solid currentColor;display:flex;align-items:center;justify-content:center;
-  transition:transform .15s,background-color .15s,color .65s var(--ease);
-}
-.hero .arrow:hover{transform:scale(1.1);background:rgba(255,255,255,.16)}
-.hero .arrow:active{transform:scale(.96)}
-.hero .swatches{display:flex;gap:10px;margin-top:18px}
-.hero .swatch{
-  width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.85);
-  box-shadow:0 2px 8px rgba(0,0,0,.18);position:relative;
-  transition:transform .2s;
-}
-.hero .swatch:hover{transform:scale(1.15)}
-.hero .swatch.on::after{
-  content:'';position:absolute;inset:-6px;border-radius:50%;
-  border:1.5px solid currentColor;
-}
-.hero .hud-br{
-  bottom:clamp(22px,7vh,72px);right:clamp(18px,4vw,64px);
-  display:flex;flex-direction:column;align-items:flex-end;gap:6px;text-align:right;
-}
-.hero .shop-link{
-  display:inline-flex;align-items:center;gap:12px;
-  font-family:'Anton',sans-serif;font-size:clamp(24px,3.6vw,52px);
-  text-transform:uppercase;letter-spacing:-.02em;line-height:1;
-  opacity:.95;transition:opacity .2s,transform .2s;
-}
-.hero .shop-link:hover{opacity:1;transform:translateX(6px)}
-.hero .shop-link svg{transition:transform .2s}
-.hero .shop-link:hover svg{transform:translateX(5px)}
-.hero .price-note{font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--hero-sub);transition:color .65s var(--ease)}
-.hero .scroll-cue{
-  position:absolute;bottom:18px;left:50%;transform:translateX(-50%);z-index:60;
-  display:flex;flex-direction:column;align-items:center;gap:6px;
-  color:var(--hero-ink);opacity:.65;transition:color .65s var(--ease);
-  font-size:9px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;
-}
-.hero .scroll-cue .line{width:1.5px;height:34px;background:currentColor;overflow:hidden;position:relative}
-.hero .scroll-cue .line::after{
-  content:'';position:absolute;left:0;top:-100%;width:100%;height:100%;
-  background:var(--rose);animation:cue 1.8s var(--ease) infinite;
-}
-@keyframes cue{0%{top:-100%}55%{top:0}100%{top:100%}}
-@media(max-width:640px){
-  nav .cart-btn{display:none}
-  .hero .hud-tl{display:none}
-  .hero .ghost{top:15%}
-  .hero .item[data-role="center"]{height:68%;bottom:18%;transform:translateX(-50%) scale(1.12)}
-  .hero .item[data-role="left"]{left:14%;bottom:34%;height:24%}
-  .hero .item[data-role="right"]{left:86%;bottom:34%;height:24%}
-  .hero .hud-bl{max-width:250px;bottom:20px}
-  .hero .hud-bl p{display:none}
-  .hero .hud-br{bottom:20px}
-  .hero .scroll-cue{display:none}
-  .hero .arrow{width:46px;height:46px}
-}
-
-/* ============ MARQUEE ============ */
-.marquee{
-  background:var(--forest);color:var(--forest-ink);overflow:hidden;
-  padding:16px 0;position:relative;z-index:5;
-}
-.marquee .track{
-  display:flex;width:max-content;gap:0;
-  animation:mq 26s linear infinite;
-}
-.marquee span{
-  font-family:'Anton',sans-serif;font-size:clamp(15px,1.6vw,20px);
-  text-transform:uppercase;letter-spacing:.08em;white-space:nowrap;padding:0 26px;
-  display:flex;align-items:center;gap:26px;
-}
-.marquee span i{font-style:normal;color:var(--blush)}
-@keyframes mq{to{transform:translateX(-50%)}}
-
-/* ============ SECTIONS SHARED ============ */
-.section{padding:clamp(70px,10vh,120px) 0}
-.container{max-width:1200px;margin:0 auto;padding:0 clamp(18px,4vw,40px)}
-.label{
-  font-size:11px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;
-  color:var(--rose);margin-bottom:10px;display:flex;align-items:center;gap:10px;
-}
-.label::before{content:'';width:26px;height:1.5px;background:var(--rose)}
-.section-title{
-  font-family:'Playfair Display',serif;font-weight:400;
-  font-size:clamp(30px,4vw,46px);line-height:1.12;color:var(--ink);
-}
-.section-title em{font-style:italic;color:var(--rose)}
-[data-reveal]{opacity:0;transform:translateY(36px);transition:opacity .9s ease var(--d,0s),transform .9s var(--ease-out) var(--d,0s)}
-[data-reveal].in{opacity:1;transform:none}
-
-/* ============ PRODUCT SHOWROOM (carousel + details) ============ */
-.showroom{
-  position:relative;overflow:hidden;
-  padding:clamp(64px,9vh,110px) 0;
-  background:linear-gradient(180deg,#fff 0%,var(--pr-wash,var(--cream)) 100%);
-  transition:background .8s var(--ease);
-}
-.showroom .container{position:relative;z-index:2}
-.showroom .word{
-  position:absolute;left:50%;top:clamp(8px,3vh,34px);transform:translateX(-50%);
-  font-family:'Anton',sans-serif;font-size:clamp(74px,17vw,250px);line-height:1;
-  text-transform:uppercase;letter-spacing:-.03em;white-space:nowrap;
-  pointer-events:none;user-select:none;z-index:1;
-  color:var(--pr-ghost,rgba(212,114,135,.07));transition:color .8s var(--ease);
-}
-.shop-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(30px,5vw,66px);align-items:center}
-
-/* ---- gallery side ---- */
-.pr-gallery{display:flex;flex-direction:column;gap:16px}
-.pr-stage{
-  position:relative;border-radius:28px;overflow:hidden;aspect-ratio:1/1;
-  display:flex;align-items:center;justify-content:center;
-  background:var(--pr-panel,#fbe6ec);
-  box-shadow:0 34px 90px rgba(61,30,38,.16);
-  transition:background-color .8s var(--ease);
-}
-.pr-stage::before{
-  content:'';position:absolute;width:74%;aspect-ratio:1;border-radius:50%;
-  background:radial-gradient(circle,rgba(255,255,255,.65),transparent 70%);
-  filter:blur(6px);
-}
-.pr-stage .badge{
-  position:absolute;top:18px;left:18px;z-index:5;
-  padding:8px 15px;border-radius:22px;
-  background:rgba(255,255,255,.82);backdrop-filter:blur(8px);
-  font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
-  color:var(--pr-accent,#d47287);transition:color .5s var(--ease);
-}
-.pr-stage .stock{
-  position:absolute;top:18px;right:18px;z-index:5;
-  display:flex;align-items:center;gap:7px;
-  padding:8px 14px;border-radius:22px;
-  background:rgba(255,255,255,.82);backdrop-filter:blur(8px);
-  font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#5a4a50;
-}
-.pr-stage .stock i{width:8px;height:8px;border-radius:50%;background:#4caf7d;box-shadow:0 0 0 0 rgba(76,175,125,.5);animation:pulse 2.2s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(76,175,125,.5)}70%{box-shadow:0 0 0 8px rgba(76,175,125,0)}100%{box-shadow:0 0 0 0 rgba(76,175,125,0)}}
-.pr-main{position:relative;width:80%;height:80%;z-index:3}
-.pr-main img{
-  position:absolute;inset:0;width:100%;height:100%;
-  object-fit:contain;object-position:center;
-  filter:drop-shadow(0 30px 42px rgba(61,30,38,.3));
-  opacity:0;transform:scale(.92) translateY(8px);
-  transition:opacity .5s var(--ease-out),transform .65s var(--ease-out);
-}
-.pr-main img.show{opacity:1;transform:scale(1) translateY(0)}
-.pr-thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-.pr-thumb{
-  position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden;cursor:pointer;
-  background:#fff;border:2px solid var(--line);
-  transition:border-color .3s,transform .3s var(--ease-out),box-shadow .3s;
-}
-.pr-thumb img{width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ease-out)}
-.pr-thumb.prod{background:var(--pr-panel,#fbe6ec);transition:background-color .6s var(--ease),border-color .3s,transform .3s,box-shadow .3s}
-.pr-thumb.prod img{object-fit:contain;padding:14%}
-.pr-thumb:hover{transform:translateY(-4px)}
-.pr-thumb:hover img{transform:scale(1.07)}
-.pr-thumb.on{border-color:var(--pr-accent,#d47287);box-shadow:0 12px 26px rgba(61,30,38,.14)}
-.pr-thumb .lens{position:absolute;inset:0;background:rgba(0,0,0,.28);opacity:0;display:flex;align-items:center;justify-content:center;color:#fff;transition:opacity .25s}
-.pr-thumb:hover .lens{opacity:1}
-
-/* ---- info side ---- */
-.pr-info{max-width:470px}
-.pr-info .eyebrow{
-  font-size:11px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;
-  color:var(--pr-accent,var(--rose));margin-bottom:12px;display:flex;align-items:center;gap:10px;
-  transition:color .5s var(--ease);
-}
-.pr-info .eyebrow::before{content:'';width:26px;height:1.5px;background:currentColor}
-.pr-info h2{
-  font-family:'Playfair Display',serif;font-weight:400;
-  font-size:clamp(30px,4vw,46px);line-height:1.06;color:var(--ink);margin-bottom:6px;
-}
-.pr-info h2 em{font-style:italic;color:var(--pr-accent,var(--rose));transition:color .5s var(--ease)}
-.pr-rating{display:flex;align-items:center;gap:10px;margin-bottom:18px}
-.pr-rating .stars{color:var(--pr-accent,var(--rose));font-size:14px;letter-spacing:2px;transition:color .5s var(--ease)}
-.pr-rating span{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.03em}
-.pr-price{display:flex;align-items:baseline;gap:12px;margin-bottom:18px}
-.pr-price b{font-family:'Playfair Display',serif;font-weight:600;font-size:clamp(26px,3vw,34px);color:var(--pr-accent,var(--rose));transition:color .5s var(--ease)}
-.pr-price s{font-size:16px;color:var(--muted)}
-.pr-price .save{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--forest-mid);background:var(--forest-soft);padding:5px 10px;border-radius:14px}
-.pr-desc{font-size:14.5px;color:#5a4a50;line-height:1.72;margin-bottom:22px}
-.pr-chips{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:26px}
-.pr-chip{
-  padding:7px 14px;border-radius:20px;border:1px solid var(--line);background:#fff;
-  font-size:11.5px;font-weight:600;letter-spacing:.03em;color:#5a4a50;
-  display:flex;align-items:center;gap:7px;
-}
-.pr-chip svg{color:var(--pr-accent,var(--rose));transition:color .5s var(--ease)}
-.pr-color-row{margin-bottom:24px}
-.pr-color-row .lab{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
-.pr-color-row .lab b{color:var(--ink);font-weight:700}
-.pr-swatches{display:flex;gap:14px}
-.pr-swatch{
-  position:relative;width:40px;height:40px;border-radius:50%;cursor:pointer;
-  border:2px solid #fff;box-shadow:0 3px 12px rgba(0,0,0,.18);
-  transition:transform .2s var(--ease-out);
-}
-.pr-swatch:hover{transform:scale(1.12)}
-.pr-swatch.on{transform:scale(1.06)}
-.pr-swatch.on::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--pr-accent,var(--rose));transition:border-color .4s var(--ease)}
-.pr-size-row{margin-bottom:24px}
-.pr-size-row .lab{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
-.pr-size-row .lab b{color:var(--ink);font-weight:700}
-.pr-sizes{display:flex;gap:10px}
-.pr-size{
-  padding:10px 22px;border-radius:24px;border:1.5px solid var(--line);background:#fff;
-  font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--muted);
-  transition:transform .2s var(--ease-out),border-color .3s,color .3s,box-shadow .3s;
-}
-.pr-size:hover{transform:scale(1.05)}
-.pr-size.on{
-  border-color:var(--pr-accent,var(--rose));color:var(--pr-accent,var(--rose));
-  box-shadow:0 4px 14px var(--pr-shadow,rgba(212,114,135,.25));
-}
-.pr-actions{display:flex;align-items:stretch;gap:14px}
-.qty{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:30px;overflow:hidden;background:#fff}
-.qty button{width:44px;height:100%;font-size:18px;color:var(--ink);transition:background .2s}
-.qty button:hover{background:var(--cream)}
-.qty span{min-width:34px;text-align:center;font-size:15px;font-weight:700}
-.pr-buy{
-  flex:1;display:inline-flex;align-items:center;justify-content:center;gap:10px;
-  padding:16px 30px;border-radius:30px;
-  background:var(--pr-accent,var(--rose));color:#fff;
-  font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
-  box-shadow:0 12px 30px var(--pr-shadow,rgba(212,114,135,.4));
-  transition:transform .22s var(--ease-out),box-shadow .22s,background-color .5s var(--ease);
-}
-.pr-buy:hover{transform:translateY(-3px)}
-.pr-buy svg{transition:transform .2s}
-.pr-buy:hover svg{transform:translateX(4px)}
-.pr-note{margin-top:16px;font-size:12px;color:var(--muted);letter-spacing:.02em;display:flex;align-items:center;gap:8px}
-.pr-note svg{color:var(--forest-mid)}
-@media(max-width:900px){
-  .shop-grid{grid-template-columns:1fr;gap:36px}
-  .showroom .word{font-size:clamp(70px,26vw,140px)}
-  .pr-info{max-width:none}
-}
-@media(max-width:480px){
-  .pr-actions{flex-wrap:wrap}
-  .qty{width:100%;justify-content:space-between}
-  .pr-buy{width:100%}
-}
-
-/* ============ FEATURES ============ */
-.features{background:#fff}
-.features .head{max-width:560px;margin-bottom:56px}
-.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:var(--line);border:1px solid var(--line)}
-.f-card{
-  background:#fff;padding:46px 34px;position:relative;overflow:hidden;
-  transition:background .3s;
-}
-.f-card::after{
-  content:'';position:absolute;left:0;bottom:0;height:3px;width:0;
-  background:linear-gradient(90deg,var(--blush),var(--rose));
-  transition:width .45s var(--ease-out);
-}
-.f-card:hover{background:var(--cream)}
-.f-card:hover::after{width:100%}
-.f-card .icon{
-  width:52px;height:52px;border-radius:16px;margin-bottom:20px;
-  background:linear-gradient(135deg,var(--blush-soft),#fff);
-  border:1px solid var(--line);
-  display:flex;align-items:center;justify-content:center;color:var(--rose);
-  transition:transform .3s var(--ease-out);
-}
-.f-card:hover .icon{transform:translateY(-4px) rotate(-6deg)}
-/* tri-tone accents rotate through the grid — blush · forest · sand */
-.features-grid .f-card:nth-child(3n+2)::after{background:linear-gradient(90deg,var(--forest-mid),var(--forest))}
-.features-grid .f-card:nth-child(3n+2) .icon{color:var(--forest-mid);background:linear-gradient(135deg,var(--forest-soft),#fff)}
-.features-grid .f-card:nth-child(3n+3)::after{background:linear-gradient(90deg,var(--sand-deep),#8a6f45)}
-.features-grid .f-card:nth-child(3n+3) .icon{color:var(--sand-deep);background:linear-gradient(135deg,var(--sand-soft),#fff)}
-.f-card h3{font-size:16px;font-weight:700;margin-bottom:8px}
-.f-card p{font-size:14px;color:var(--muted);line-height:1.65}
-@media(max-width:900px){.features-grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:600px){.features-grid{grid-template-columns:1fr}}
-
-/* ============ GALLERY ============ */
-.gallery{background:linear-gradient(180deg,#fff 0%,var(--cream) 100%);overflow:hidden}
-.gallery .head{text-align:center;margin-bottom:54px}
-.gallery .head .label{justify-content:center}
-.gallery .head .label::before{display:none}
-.mosaic{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:start}
-.mosaic .col{display:flex;flex-direction:column;gap:18px;will-change:transform}
-.mosaic .ph{
-  border-radius:18px;overflow:hidden;position:relative;
-  box-shadow:0 14px 40px rgba(212,114,135,.12);
-}
-.mosaic .ph img{width:100%;aspect-ratio:1;object-fit:cover;transition:transform .6s var(--ease-out)}
-.mosaic .ph:hover img{transform:scale(1.06)}
-.mosaic .ph.tall img{aspect-ratio:.78}
-.mosaic .ph .tag{
-  position:absolute;left:12px;bottom:12px;padding:6px 12px;border-radius:14px;
-  background:rgba(253,246,248,.85);backdrop-filter:blur(6px);
-  font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--rose-deep);
-}
-.mosaic .col:nth-child(2) .ph .tag{color:var(--forest)}
-.mosaic .col:nth-child(3) .ph .tag{color:var(--sand-deep)}
-@media(max-width:700px){.mosaic{grid-template-columns:repeat(2,1fr)}.mosaic .col:nth-child(3){display:none}}
-
-/* ============ UGC VIDEO CAROUSEL ============ */
-#ugc{padding:72px 0 96px;overflow:hidden;text-align:center;background:var(--cream)}
-#ugc .eyebrow{margin-bottom:12px;font-size:11px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--rose);display:inline-flex;align-items:center;gap:10px}
-#ugc .eyebrow::before{content:'';width:26px;height:1.5px;background:var(--rose)}
-#ugc h2{font-size:clamp(26px,3.4vw,40px);margin:0 0 8px;font-family:'Playfair Display',serif;font-weight:400}
-#ugc h2 em{font-style:italic;color:var(--rose)}
-#ugc .ugc-sub{color:var(--muted);max-width:460px;margin:0 auto 40px;line-height:1.6}
-.ugc-stage{position:relative;height:540px;max-width:1200px;margin:0 auto}
-.ugc-card{position:absolute;top:50%;left:50%;width:300px;height:500px;border-radius:22px;overflow:hidden;background:var(--ink);box-shadow:0 24px 55px rgba(212,114,135,.28);transform:translate(-50%,-50%);transform-origin:center;transition:transform .6s cubic-bezier(.22,1,.36,1),opacity .5s ease,box-shadow .6s;cursor:pointer;will-change:transform}
-.ugc-card video{width:100%;height:100%;object-fit:cover;display:block;background:var(--ink)}
-.ugc-card .ugc-scrim{position:absolute;inset:0;background:linear-gradient(to top,rgba(61,44,50,.55),rgba(61,44,50,0) 42%);pointer-events:none}
-.ugc-controls{position:absolute;top:14px;right:14px;display:flex;flex-direction:column;gap:10px;opacity:0;transition:opacity .4s ease;pointer-events:none}
-.ugc-card.active .ugc-controls{opacity:1;pointer-events:auto}
-.ugc-btn{width:40px;height:40px;border-radius:999px;border:none;background:rgba(61,44,50,.5);backdrop-filter:blur(6px);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s;padding:0}
-.ugc-btn:hover{background:rgba(212,114,135,.82)}
-.ugc-btn svg{width:17px;height:17px;display:block;fill:#fff}
-.ugc-product{position:absolute;left:12px;right:12px;bottom:12px;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-radius:14px;padding:8px;box-shadow:0 6px 16px rgba(212,114,135,.18);text-align:left;cursor:pointer}
-.ugc-product img{width:46px;height:46px;border-radius:10px;object-fit:cover;flex:0 0 auto;background:var(--cream);border:1px solid var(--line)}
-.ugc-product .info{flex:1;min-width:0}
-.ugc-product .pname{display:block;font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
-.ugc-product .pprice{display:block;font-size:13px;color:var(--rose);margin-top:2px}
-.ugc-product .padd{width:30px;height:30px;border-radius:999px;background:linear-gradient(135deg,var(--blush),var(--rose));color:#fff;border:none;font-size:18px;line-height:1;flex:0 0 auto;cursor:pointer;transition:transform .2s,box-shadow .2s;display:flex;align-items:center;justify-content:center}
-.ugc-product .padd:hover{transform:scale(1.1);box-shadow:0 4px 14px rgba(212,114,135,.4)}
-@media(max-width:640px){.ugc-stage{height:470px}.ugc-card{width:230px;height:410px}}
-
-/* ============ REVIEWS ============ */
-.reviews{background:var(--cream)}
-.reviews .head{text-align:center;margin-bottom:50px}
-.reviews .head .label{justify-content:center}
-.reviews .head .label::before{display:none}
-.reviews-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.r-card{
-  background:#fff;padding:30px;border-radius:18px;border:1px solid var(--line);
-  transition:transform .3s var(--ease-out),box-shadow .3s;
-}
-.r-card:hover{transform:translateY(-6px);box-shadow:0 18px 44px rgba(212,114,135,.14)}
-.r-card .stars{color:var(--blush);font-size:15px;letter-spacing:2px;margin-bottom:12px}
-.reviews-grid .r-card:nth-child(2) .stars{color:var(--forest-mid)}
-.reviews-grid .r-card:nth-child(3) .stars{color:var(--sand-deep)}
-.r-card blockquote{font-size:14.5px;color:#5a4a50;line-height:1.7;font-style:italic;margin-bottom:14px}
-.r-card .who{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.06em}
-@media(max-width:820px){.reviews-grid{grid-template-columns:1fr}}
-
-/* ============ CTA ============ */
-.cta{
-  position:relative;overflow:hidden;text-align:center;
-  padding:clamp(90px,14vh,150px) 24px;
-  background:linear-gradient(135deg,var(--blush-soft) 0%,var(--sand-soft) 52%,var(--forest-soft) 100%);
-}
-.cta .big-ghost{
-  position:absolute;inset-inline:0;top:50%;transform:translateY(-50%);
-  font-family:'Anton',sans-serif;font-size:clamp(80px,17vw,260px);
-  text-transform:uppercase;line-height:1;white-space:nowrap;
-  color:rgba(212,114,135,.07);pointer-events:none;user-select:none;
-}
-.cta .price{
-  font-family:'Playfair Display',serif;font-size:clamp(34px,4vw,50px);
-  color:var(--rose);margin-bottom:6px;
-}
-.cta h2{font-family:'Playfair Display',serif;font-weight:400;font-size:clamp(28px,3.6vw,42px);margin-bottom:12px}
-.cta h2 em{color:var(--rose);font-style:italic}
-.cta p{font-size:14px;color:var(--muted);letter-spacing:.04em;margin-bottom:30px}
-.btn{
-  display:inline-flex;align-items:center;gap:10px;
-  padding:17px 38px;border-radius:32px;
-  font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
-  transition:transform .25s var(--ease-out),box-shadow .25s;
-}
-.btn-primary{
-  background:linear-gradient(135deg,var(--blush),var(--rose));color:#fff;
-  box-shadow:0 10px 30px rgba(212,114,135,.35);
-}
-.btn-primary:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 16px 40px rgba(212,114,135,.45)}
-.btn-outline{background:transparent;color:var(--rose);border:1.5px solid var(--rose)}
-.btn-outline:hover{background:rgba(212,114,135,.07)}
-
-/* ============ FOOTER ============ */
-footer{background:var(--ink);color:rgba(253,246,248,.55);padding:54px 24px 34px;text-align:center}
-footer .f-logo{font-family:'Playfair Display',serif;font-size:26px;color:var(--cream);margin-bottom:6px}
-footer .f-tag{font-size:12px;font-style:italic;font-family:'Playfair Display',serif;color:var(--blush);margin-bottom:26px}
-footer .f-links{display:flex;justify-content:center;gap:26px;margin-bottom:26px;flex-wrap:wrap}
-footer .f-links a{font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;opacity:.6;transition:opacity .2s}
-footer .f-links a:hover{opacity:1}
-footer small{display:block;font-size:11px;line-height:1.9;opacity:.5}
-
-/* ============ CART DRAWER ============ */
-.cart-overlay{
-  position:fixed;inset:0;z-index:290;background:rgba(61,44,50,.45);
-  opacity:0;pointer-events:none;transition:opacity .4s var(--ease);
-  backdrop-filter:blur(2px);
-}
-.cart-overlay.open{opacity:1;pointer-events:auto}
-.cart-drawer{
-  position:fixed;top:0;right:0;bottom:0;z-index:300;
-  width:min(400px,94vw);display:flex;flex-direction:column;
-  background:var(--cream);box-shadow:-24px 0 70px rgba(61,30,38,.25);
-  transform:translateX(105%);transition:transform .5s var(--ease-out);
-}
-.cart-drawer.open{transform:translateX(0)}
-.cd-head{
-  display:flex;align-items:center;justify-content:space-between;
-  padding:22px 24px;border-bottom:1px solid var(--line);
-}
-.cd-head h3{font-family:'Playfair Display',serif;font-weight:600;font-size:21px}
-.cd-count{color:var(--rose);font-size:15px}
-.cd-close{
-  width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-  color:var(--ink);border:1.5px solid var(--line);transition:transform .2s,background .2s;
-}
-.cd-close:hover{transform:scale(1.08);background:#fff}
-.cd-items{flex:1;overflow-y:auto;padding:18px 24px;display:flex;flex-direction:column;gap:14px}
-.cd-empty{
-  margin:auto;text-align:center;color:var(--muted);font-size:14px;line-height:1.7;
-  display:flex;flex-direction:column;align-items:center;gap:16px;
-}
-.cd-empty .btn-outline{padding:12px 28px;font-size:12px;border-radius:26px}
-.cd-item{
-  display:flex;gap:14px;align-items:center;
-  background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;
-}
-.cd-item .thumb{
-  width:70px;height:70px;flex:none;border-radius:12px;overflow:hidden;
-  display:flex;align-items:center;justify-content:center;
-}
-.cd-item .thumb img{height:88%;width:auto;object-fit:contain}
-.cd-item .thumb.ss{overflow:hidden}
-.cd-item .thumb.ss img{mix-blend-mode:multiply;filter:brightness(1.06) saturate(1.02)}
-.cd-item .info{flex:1;min-width:0}
-.cd-item .name{font-size:13.5px;font-weight:700;margin-bottom:2px}
-.cd-item .meta{font-size:11.5px;color:var(--muted);letter-spacing:.04em;margin-bottom:8px}
-.cd-item .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.cd-qty{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:18px;background:var(--cream)}
-.cd-qty button{width:28px;height:28px;font-size:15px;color:var(--ink);transition:background .2s;border-radius:18px}
-.cd-qty button:hover{background:var(--blush-soft)}
-.cd-qty span{min-width:24px;text-align:center;font-size:13px;font-weight:700}
-.cd-item .price{font-size:13.5px;font-weight:700;color:var(--rose)}
-.cd-item .rm{
-  font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
-  color:var(--muted);margin-top:6px;transition:color .2s;
-}
-.cd-item .rm:hover{color:var(--rose-deep)}
-.cd-foot{padding:18px 24px 22px;border-top:1px solid var(--line);background:#fff}
-.cd-sub{display:flex;align-items:center;justify-content:space-between;font-size:14px;margin-bottom:8px}
-.cd-sub b{font-family:'Playfair Display',serif;font-size:22px;color:var(--ink)}
-.cd-ship{
-  display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);
-  letter-spacing:.02em;margin-bottom:16px;
-}
-.cd-ship svg{color:var(--forest-mid);flex:none}
-.cd-checkout{
-  width:100%;display:inline-flex;align-items:center;justify-content:center;gap:10px;
-  padding:17px 30px;border-radius:30px;
-  background:linear-gradient(135deg,var(--blush),var(--rose));color:#fff;
-  font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
-  box-shadow:0 12px 30px rgba(212,114,135,.35);
-  transition:transform .22s var(--ease-out),box-shadow .22s;
-}
-.cd-checkout:hover{transform:translateY(-2px);box-shadow:0 16px 38px rgba(212,114,135,.45)}
-.cd-checkout svg{transition:transform .2s}
-.cd-checkout:hover svg{transform:translateX(4px)}
-
-/* ============ NEW DROP : countertop soft serve maker ============ */
-.nd-banner{
-  display:flex;align-items:center;gap:16px;flex-wrap:wrap;
-  padding:15px 20px;border-radius:18px;margin-bottom:clamp(28px,4vh,44px);
-  background:rgba(255,255,255,.72);border:1px solid var(--line);
-  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-  box-shadow:0 12px 34px rgba(61,30,38,.06);
-}
-.nd-flag{
-  flex:none;padding:8px 16px;border-radius:22px;
-  background:linear-gradient(135deg,var(--blush),var(--rose));color:#fff;
-  font-size:10.5px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;
-  box-shadow:0 6px 18px rgba(212,114,135,.3);
-}
-.nd-banner-txt{flex:1;min-width:200px}
-.nd-banner-main{font-size:14.5px;font-weight:700;margin-bottom:3px}
-.nd-banner-sub{font-size:12.5px;color:var(--muted);letter-spacing:.02em}
-.nd .pr-stage .badge.new{
-  background:linear-gradient(135deg,var(--blush),var(--rose));color:#fff;
-  box-shadow:0 6px 18px rgba(212,114,135,.3);
-}
-/* the CDN shots carry a light studio background: drop .pr-main's stacking
-   context so multiply reaches the pastel panel, and lift the near-white
-   background to pure white so it takes the panel colour exactly */
-.nd .pr-main{z-index:auto}
-.nd .pr-main img{mix-blend-mode:multiply;filter:brightness(1.06) saturate(1.02)}
-.nd .pr-thumb.prod img{mix-blend-mode:multiply;filter:brightness(1.06) saturate(1.02)}
-.nd-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px}
-.nd-step{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px 16px}
-.nd-step b{
-  display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;
-  background:var(--pr-panel,var(--blush-soft));color:var(--pr-accent,var(--rose));
-  font-size:11px;font-weight:700;margin-bottom:10px;
-  transition:background-color .6s var(--ease),color .6s var(--ease);
-}
-.nd-step h4{font-size:12.5px;font-weight:700;margin-bottom:3px;letter-spacing:.01em}
-.nd-step p{font-size:12px;line-height:1.55;color:var(--muted)}
-.nd-more{
-  margin-top:20px;padding:16px 20px;border-radius:16px;
-  border:1px dashed var(--line);background:rgba(255,255,255,.6);
-  display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;
-}
-.nd-more-flag{
-  flex:none;padding:5px 13px;border-radius:20px;
-  background:var(--pr-panel,#fbe6ec);color:var(--pr-accent,var(--rose));
-  font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
-  transition:background-color .6s var(--ease),color .6s var(--ease);
-}
-.nd-more p{flex:1;min-width:200px;font-size:12.5px;line-height:1.68;color:var(--muted)}
-.nd-more p b{color:var(--ink)}
-.cta-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;align-items:center}
-@media(max-width:640px){
-  .nd-steps{grid-template-columns:1fr}
-  .nd-banner{padding:14px 16px;gap:12px}
-  .nd-banner-txt{min-width:0}
-}
-
-@media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
-  [data-reveal]{opacity:1;transform:none}
-}
-}
-
-/* ==========================================================================
-   SHARED ADDITIONS — kept in sync with tools/vc-extra.css (and therefore with
-   assets/vc.css, which the product pages load). One block, two consumers.
-========================================================================== */
-/* ============================================================================
-   VOLTECHARGED — SHARED ADDITIONS
-   Appended to assets/vc.css AND pasted at the end of index.html's inline
-   <style> block (keep both in sync — tools/sync-vc-css.py checks this).
-============================================================================ */
-
-/* ---- product-page link on a product card (2026-09-17 naming fix) -------- */
-.pr-more{
-  display:inline-flex;align-items:center;gap:9px;margin-top:14px;
-  font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
-  color:var(--pr-accent,var(--rose));
-  transition:opacity .2s,gap .2s var(--ease-out);
-}
-.pr-more:hover{opacity:.75;gap:13px}
-.pr-more svg{flex:none}
-
-/* ---- cart: made-to-order / availability note --------------------------- */
-.pr-stage-note{
-  position:absolute;bottom:16px;left:18px;right:18px;z-index:5;
-  font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
-  color:var(--pr-accent,var(--rose));text-align:center;
-}
-
-/* ---- coffee maker card + page: the generated shots are full-bleed PHOTOGRAPHS
-   (the silver and black heroes sit on dark backgrounds), so they render as
-   photo cards — cover, rounded, no multiply blend and no product drop-shadow,
-   unlike the blender cut-outs and the soft-serve studio shots. ------------- */
-.nd.coffee .pr-main, .pdp.coffee .pr-main{width:100%;height:100%}
-.nd.coffee .pr-main img, .pdp.coffee .pr-main img{object-fit:cover;border-radius:26px;mix-blend-mode:normal;filter:none}
-.nd.coffee .pr-thumb.prod img, .pdp.coffee .pr-thumb.prod img{object-fit:cover;padding:0}
-/* the coffee card is the third product in the drop: keep its colour rows calm */
-.nd.coffee .pr-swatches{padding-left:0}
-
-/* ---- HERO product selector (owner, 2026-09-22) — the row lives directly
-   beneath .hero .swatches inside the bottom-left HUD and switches the hero
-   between the store's three products. Same visual language as .swatch (small,
-   rounded, an active ring drawn in currentColor), but a product cut-out
-   thumbnail instead of a flat colour dot. The HUD is a bottom-anchored
-   absolutely-positioned block, so nothing else on the hero moves: the block
-   simply grows upward by this row's height. ------------------------------- */
-.hero .propsel{display:flex;gap:12px;margin-top:14px}
-.hero .pchip{
-  width:32px;height:32px;border-radius:10px;flex:none;overflow:hidden;position:relative;
-  border:2px solid rgba(255,255,255,.6);background:rgba(255,255,255,.22);
-  display:flex;align-items:center;justify-content:center;
-  transition:transform .2s,border-color .2s,background-color .2s;
-}
-.hero .pchip img{width:100%;height:100%;object-fit:contain;padding:2px;-webkit-user-drag:none;user-select:none}
-.hero .pchip:hover{transform:scale(1.12)}
-.hero .pchip.on{border-color:#fff;background:rgba(255,255,255,.45)}
-.hero .pchip.on::after{
-  content:'';position:absolute;inset:-5px;border-radius:14px;
-  border:1.5px solid currentColor;
-}
-/* Very narrow phones (<=380px): the row is trimmed so it never gets closer to
-   the bottom-right CTA than the colour swatch row above it already does — the
-   hud-bl / hud-br collision at that width predates this row (the live site's
-   3rd swatch dot already reaches the CTA), so this row must not widen it. */
-@media(max-width:380px){
-  .hero .propsel{gap:8px;margin-top:12px}
-  .hero .pchip{width:26px;height:26px;border-radius:8px}
-  .hero .pchip.on::after{inset:-4px;border-radius:11px}
-}
-</style>
-<!-- vc-mark:start -->
-<style id="vc-logo-css">
-nav .logo,.site-head .logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none}
-nav .logo img.logo-mark,.logo img.logo-mark{height:30px;width:auto;display:block;flex:none;
-  filter:drop-shadow(0 1px 2px rgba(61,44,50,.10))}
-footer .f-logo,.f-logo{display:flex;flex-direction:column;align-items:center;gap:12px}
-footer .f-logo img.f-mark,.f-logo img.f-mark{height:58px;width:auto;display:block;opacity:.95}
-@media (max-width:640px){
-  nav .logo img.logo-mark,.logo img.logo-mark{height:26px}
-  footer .f-logo img.f-mark,.f-logo img.f-mark{height:48px}
-}
-</style>
-<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
-<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Voltecharged — portable blenders, soft serve and cordless espresso</title>
+<meta name="description" content="Small appliances for small kitchens: a 200 W portable blender, a 500 ml soft serve maker and a cordless capsule coffee maker. $49.99 each, shipped from Texas.">
+<link rel="canonical" href="https://voltecharged.com/">
+<meta property="og:site_name" content="voltecharged">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Voltecharged — portable blenders, soft serve and cordless espresso">
+<meta property="og:description" content="Small appliances for small kitchens: a 200 W portable blender, a 500 ml soft serve maker and a cordless capsule coffee maker. $49.99 each, shipped from Texas.">
+<meta property="og:url" content="https://voltecharged.com/">
+<meta property="og:image" content="https://voltecharged.com/assets/og-home.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Voltecharged — portable blenders, soft serve and cordless espresso">
+<meta name="twitter:description" content="Small appliances for small kitchens: a 200 W portable blender, a 500 ml soft serve maker and a cordless capsule coffee maker. $49.99 each, shipped from Texas.">
+<meta name="twitter:image" content="https://voltecharged.com/assets/og-home.png">
+<meta name="theme-color" content="#F7F4EC">
+<link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#fdf6f8">
-<!-- vc-mark:end -->
+<link rel="preload" href="assets/fonts/instrument-serif-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/vc.css?v=5">
 </head>
 <body>
-
-<div class="grain"></div>
-
-<nav id="nav">
-  <a class="logo" href="#top"><img class="logo-mark" src="assets/vc-mark.png" alt="" width="42" height="30" decoding="async"><span>volte<em>charged</em></span></a>
-  <div class="links">
-    <a href="#new-product">New Drop</a>
-    <a href="#coffee-maker">Coffee</a>
-    <a href="#shop-product">Shop</a>
-    <a href="#features">Features</a>
-    <a href="blender.html#action">Demo</a>
-    <a href="#gallery">Gallery</a>
-    <a href="#ugc">#voltecharged</a>
-    <a href="#reviews">Reviews</a>
-    <button class="cart-btn" data-buy>Shop Now — $49.99</button>
-  </div>
-</nav>
-
-<!-- ================= HERO : 3-image shuffle carousel ================= -->
-<section class="hero" id="top">
-  <div class="ghost" id="ghost">BLUSH</div>
-  <div class="carousel" id="carousel">
-    <div class="item" data-key="pink"><img src="assets/blender-pink.png" alt="Voltecharged Portable Blender — Blush Pink" draggable="false"></div>
-    <div class="item" data-key="white"><img src="assets/blender-white.png" alt="Voltecharged Portable Blender — Porcelain White" draggable="false"></div>
-    <div class="item" data-key="green"><img src="assets/blender-green.png" alt="Voltecharged Portable Blender — Forest Green" draggable="false"></div>
-  </div>
-
-  <div class="hud hud-tl">Portable Blender · 400ml · USB-C</div>
-
-  <div class="hud hud-bl">
-    <div class="kick" id="heroKick">Portable Blender</div>
-    <h2 id="heroName">Blush Pink</h2>
-    <p id="heroLine">The original blush. Pretty enough to live on your desk — powerful enough to crush ice, frozen fruit and greens in ten seconds flat.</p>
-    <div class="controls">
-      <button class="arrow" id="prevBtn" aria-label="Previous color">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
-      </button>
-      <button class="arrow" id="nextBtn" aria-label="Next color">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
-      </button>
-    </div>
-    <div class="swatches" id="swatches"></div>
-    <!-- product selector — sits directly BENEATH the colour swatches (owner,
-         2026-09-22). Three compact chips; the active one switches the whole
-         hero to that product and re-maps the swatch row to its colourways. -->
-    <div class="propsel" id="heroProducts" role="group" aria-label="Choose a product"></div>
-  </div>
-
-  <div class="hud hud-br">
-    <button class="shop-link" data-buy>
-      Shop Now
-      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
-    </button>
-    <div class="price-note">$49.99 · Free Shipping</div>
-  </div>
-
-  <div class="scroll-cue"><span>Scroll</span><span class="line"></span></div>
-</section>
-
-<!-- ================= MARQUEE ================= -->
-<div class="marquee" aria-hidden="true">
-  <div class="track" id="mqTrack">
-    <span>USB-C Rechargeable <i>✦</i> 10-Second Blend <i>✦</i> 400ml Capacity <i>✦</i> Leak-Proof Lid <i>✦</i> Self-Cleaning <i>✦</i> BPA-Free <i>✦</i> 200W Motor <i>✦</i> Free Shipping <i>✦</i></span>
-    <span>USB-C Rechargeable <i>✦</i> 10-Second Blend <i>✦</i> 400ml Capacity <i>✦</i> Leak-Proof Lid <i>✦</i> Self-Cleaning <i>✦</i> BPA-Free <i>✦</i> 200W Motor <i>✦</i> Free Shipping <i>✦</i></span>
-  </div>
-</div>
-
-<!-- ================= PRODUCT SHOWROOM : carousel + details ================= -->
-<section class="showroom" id="shop-product">
-  <div class="word" id="prWord">BLUSH</div>
-  <div class="container">
-    <div class="shop-grid">
-      <!-- gallery / carousel -->
-      <div class="pr-gallery" data-reveal>
-        <div class="pr-stage">
-          <div class="badge" id="prBadge">Blush Pink</div>
-          <div class="stock"><i></i> In stock</div>
-          <div class="pr-main" id="prMain"></div>
-        </div>
-        <div class="pr-thumbs" id="prThumbs"></div>
-      </div>
-
-      <!-- details -->
-      <div class="pr-info" data-reveal style="--d:.1s">
-        <div class="eyebrow">Meet the blender</div>
-        <h2>Portable Blender <em id="prName">— Blush Pink</em></h2>
-        <div class="pr-rating">
-          <div class="stars">★★★★★</div>
-          <span>4.9 · 2,300+ five-star blends</span>
-        </div>
-        <div class="pr-price">
-          <b id="prPrice">$49.99</b>
-          <s>$69.99</s>
-          <span class="save">Save 28%</span>
-        </div>
-        <p class="pr-desc" id="prDesc">The original blush. Pretty enough to live on your desk — powerful enough to crush ice, frozen fruit and greens in ten seconds flat.</p>
-
-        <div class="pr-chips">
-          <span class="pr-chip"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg> 200W motor</span>
-          <span class="pr-chip"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="16" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/></svg> USB-C · 15 blends</span>
-          <span class="pr-chip"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10l-1.2 18H8.2L7 3z"/><line x1="9" y1="8" x2="15" y2="8"/></svg> 380/420ml · BPA-free</span>
-        </div>
-
-        <div class="pr-color-row">
-          <div class="lab">Colorway — <b id="prSwatchName">Blush Pink</b></div>
-          <div class="pr-swatches" id="prSwatches"></div>
-        </div>
-
-        <div class="pr-size-row">
-          <div class="lab">Size — <b id="prSizeName">380ml</b></div>
-          <div class="pr-sizes" id="prSizes">
-            <button class="pr-size on" data-size="380">380ml</button>
-            <button class="pr-size" data-size="420">420ml</button>
-          </div>
-        </div>
-
-        <div class="pr-actions">
-          <div class="qty">
-            <button id="qtyMinus" aria-label="Decrease quantity">−</button>
-            <span id="qtyVal">1</span>
-            <button id="qtyPlus" aria-label="Increase quantity">+</button>
-          </div>
-          <button class="pr-buy" id="prBuy">
-            Add to Cart
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
-          </button>
-        </div>
-        <div class="pr-note">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-          Free shipping · 30-day money-back guarantee · Ships in 24h
-        </div>
-        <a class="pr-more" href="blender.html">See the full Portable Blender page
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
-        </a>
-      </div>
+<div class="announce">Cyber Monday &mdash; 15% off with code <b>CYBER15</b> <span>&middot;</span> Ships from Texas</div>
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="index.html" aria-label="Voltecharged — home">
+      <img src="assets/brand/mark.svg" alt="" width="26" height="26">
+      <span class="wm">voltecharged</span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="blender.html">Blender</a>
+      <a href="soft-serve.html">Soft serve</a>
+      <a href="coffee.html">Coffee</a>
+      <a href="index.html#collection">The collection</a>
+      <a href="index.html#faq">FAQ</a>
+    </nav>
+    <div class="head-act">
+      <button class="bag" id="bagBtn" aria-label="Open bag">Bag <span class="n" data-bag-count></span></button>
+      <button class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav"><i></i></button>
     </div>
   </div>
-</section>
-
-<!-- ================= NEW DROP : countertop soft serve maker ================= -->
-<section class="showroom nd" id="new-product" style="--pr-accent:#c9779b;--pr-panel:#fbeaf3;--pr-wash:#fdf4f9;--pr-ghost:rgba(201,119,155,.09);--pr-shadow:rgba(201,119,155,.34)">
-  <div class="word" id="ndWord">NEW</div>
-  <div class="container">
-
-    <div class="nd-banner" data-reveal>
-      <span class="nd-flag">New</span>
-      <div class="nd-banner-txt">
-        <p class="nd-banner-main">Just landed — the first of the Voltecharged Kitchen drop.</p>
-        <p class="nd-banner-sub">Soft Serve Maker · more countertop colour coming soon</p>
-      </div>
-    </div>
-
-    <div class="shop-grid">
-      <!-- gallery -->
-      <div class="pr-gallery" data-reveal>
-        <div class="pr-stage">
-          <div class="badge new" id="ndBadge">New · Peach</div>
-          <div class="stock"><i></i> In stock</div>
-          <div class="pr-main" id="ndMain"></div>
-        </div>
-        <div class="pr-thumbs" id="ndThumbs"></div>
-      </div>
-
-      <!-- details -->
-      <div class="pr-info" data-reveal style="--d:.1s">
-        <div class="eyebrow">New arrival · Voltecharged Kitchen</div>
-        <h2><em>Soft Serve</em> Maker</h2>
-        <div class="pr-price">
-          <b id="ndPrice">$49.99</b>
-          <s>$65.99</s>
-          <span class="save">Save 24%</span>
-        </div>
-        <p class="pr-desc">Soft serve, sorbet and frozen yoghurt at home in about 15 minutes. Freeze the bowl, pour in your mix, press one button — the paddle churns at around 34&nbsp;rpm until it's soft, creamy and scoopable. No ice, no rock salt, no parlour run.</p>
-
-        <div class="pr-chips">
-          <span class="pr-chip"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16l-1.4 9.2a2 2 0 0 1-2 1.8H7.4a2 2 0 0 1-2-1.8L4 9z"/><line x1="3" y1="6" x2="21" y2="6"/></svg> 500ml per batch</span>
-          <span class="pr-chip"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> ~15 minutes</span>
-          <span class="pr-chip"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="6" y1="18" x2="18" y2="6"/></svg> No ice · no rock salt</span>
-        </div>
-
-        <div class="pr-color-row">
-          <div class="lab">Colorway — <b id="ndSwName">Peach</b></div>
-          <div class="pr-swatches" id="ndSwatches"></div>
-        </div>
-
-        <div class="nd-steps">
-          <div class="nd-step">
-            <b aria-hidden="true">1</b>
-            <h4>Freeze the bowl</h4>
-            <p>The inner bowl carries its own coolant, so it freezes the mix itself — no ice and no rock salt.</p>
-          </div>
-          <div class="nd-step">
-            <b aria-hidden="true">2</b>
-            <h4>Add your mix</h4>
-            <p>Chilled cream, yoghurt, fruit purée or sorbet base. 500ml fills the cup.</p>
-          </div>
-          <div class="nd-step">
-            <b aria-hidden="true">3</b>
-            <h4>Press the button</h4>
-            <p>About 15 minutes of gentle churning at roughly 34 rpm, then scoop straight from the cup.</p>
-          </div>
-        </div>
-
-        <div class="pr-actions">
-          <div class="qty">
-            <button id="ndQtyMinus" aria-label="Decrease quantity">−</button>
-            <span id="ndQtyVal">1</span>
-            <button id="ndQtyPlus" aria-label="Increase quantity">+</button>
-          </div>
-          <button class="pr-buy" id="ndBuy">
-            Add to Bag
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
-          </button>
-        </div>
-        <div class="pr-note">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-          Free shipping · 30-day money-back guarantee · US plug
-        </div>
-        <a class="pr-more" href="soft-serve.html">See the full Soft Serve Maker page
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
-        </a>
-
-        <div class="nd-more">
-          <span class="nd-more-flag">More coming</span>
-          <p><b>This is the first of the drop.</b> More Voltecharged countertop colour is on the way — same pastel family, same one-button idea. Check back soon, or start with the soft serve maker in your colour.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ================= PRODUCT CARD : capsule coffee maker (product #3) =================
-     COPY THIS BLOCK to add another product. What must change:
-       * the section id / anchor (#coffee-maker), .word, .nd-banner copy
-       * every cf* element id (cfMain / cfThumbs / cfSwatches / cfBadge / cfSwName
-         / cfQtyMinus / cfQtyVal / cfQtyPlus / cfBuy) must be unique on the page
-       * the pr-more link -> the product's own page
-       * the matching IIFE at the bottom of the page: CF_ITEMS (colourway key ->
-         LIVE Shopify variant id, checked against VC.PRODUCTS), CF_SHOTS (gallery)
-     The colourway keys in CF_ITEMS MUST exist in assets/vc-shop.js
-     (VC.PRODUCTS.<product>.colorways) — the drift check below fails loudly if not.
-=============================================================================== -->
-<section class="showroom nd coffee" id="coffee-maker" style="--pr-accent:#a08d7a;--pr-panel:#f4f1ec;--pr-wash:#faf7f2;--pr-ghost:rgba(160,141,122,.1);--pr-shadow:rgba(160,141,122,.36)">
-  <div class="word" id="cfWord">BREW</div>
-  <div class="container">
-
-    <div class="nd-banner" data-reveal>
-      <span class="nd-flag">New</span>
-      <div class="nd-banner-txt">
-        <p class="nd-banner-main">Cordless coffee — hot or cold, brewed straight into your cup.</p>
-        <p class="nd-banner-sub">Capsule Coffee Maker · five colourways · one bracket stand</p>
-      </div>
-    </div>
-
-    <div class="shop-grid">
-      <!-- gallery -->
-      <div class="pr-gallery" data-reveal>
-        <div class="pr-stage">
-          <div class="badge new" id="cfBadge">New · Porcelain White</div>
-          <div class="stock"><i></i> In stock</div>
-          <div class="pr-main" id="cfMain"></div>
-          <div class="pr-stage-note" id="cfStageNote">In stock · Cordless · hot or cold</div>
-        </div>
-        <div class="pr-thumbs" id="cfThumbs"></div>
-      </div>
-
-      <!-- details -->
-      <div class="pr-info" data-reveal style="--d:.1s">
-        <div class="eyebrow">New arrival · Voltecharged Kitchen</div>
-        <h2>Capsule <em>Coffee Maker</em></h2>
-        <div class="pr-price">
-          <b id="cfPrice">$49.99</b>
-          <s>$65.99</s>
-          <span class="save">Save 24%</span>
-        </div>
-        <p class="pr-desc">Cordless, capsule-fed and hot or cold. Set the bracket stand on the table, drop in a capsule, and the pump does the rest — hot extraction for a proper morning shot, cold extraction when the weather says otherwise, all from one touch button and a rechargeable body.</p>
-
-        <div class="pr-chips">
-          <span class="pr-chip"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z"/><path d="M9.5 13.5a2.5 2.5 0 0 0 2.5 2.5"/></svg> Hot &amp; cold extraction</span>
-          <span class="pr-chip"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="16" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/></svg> Cordless · &le;36&nbsp;V</span>
-          <span class="pr-chip"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10l-1.2 18H8.2L7 3z"/><line x1="9" y1="8" x2="15" y2="8"/></svg> 0.5&nbsp;L tank · 6–10 cups</span>
-        </div>
-
-        <div class="pr-color-row">
-          <div class="lab">Colourway — <b id="cfSwName">Porcelain White</b></div>
-          <div class="pr-swatches" id="cfSwatches"></div>
-        </div>
-
-        <div class="nd-steps">
-          <div class="nd-step">
-            <b aria-hidden="true">1</b>
-            <h4>Set the bracket</h4>
-            <p>The stand is a simple aluminium frame that holds the extractor over your cup.</p>
-          </div>
-          <div class="nd-step">
-            <b aria-hidden="true">2</b>
-            <h4>Load it</h4>
-            <p>Drop in a capsule, or use the 5.1&nbsp;cm powder bowl with your own ground coffee.</p>
-          </div>
-          <div class="nd-step">
-            <b aria-hidden="true">3</b>
-            <h4>Pick hot or cold</h4>
-            <p>One touch button switches extraction, then the pump pours straight into the glass.</p>
-          </div>
-        </div>
-
-        <div class="pr-actions">
-          <div class="qty">
-            <button id="cfQtyMinus" aria-label="Decrease quantity">−</button>
-            <span id="cfQtyVal">1</span>
-            <button id="cfQtyPlus" aria-label="Increase quantity">+</button>
-          </div>
-          <button class="pr-buy" id="cfBuy">
-            Add to Bag
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
-          </button>
-        </div>
-        <div class="pr-note">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-          Free shipping · 30-day money-back guarantee · 12-month warranty
-        </div>
-        <a class="pr-more" href="coffee.html">See the full Capsule Coffee Maker page
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
-        </a>
-
-        <div class="nd-more">
-          <span class="nd-more-flag">Kit</span>
-          <p><b>It ships as a kit.</b> Coffee extractor, bracket stand and the 5.1&nbsp;cm powder bowl — capsules or your own grounds, hot or cold, in five finishes.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ================= FEATURES ================= -->
-<section class="section features" id="features">
-  <div class="container">
-    <div class="head">
-      <div class="label" data-reveal>Why voltecharged</div>
-      <h2 class="section-title" data-reveal style="--d:.08s">Small cup. <em>Serious</em> power.</h2>
-    </div>
-    <div class="features-grid">
-      <div class="f-card" data-reveal style="--d:0s">
-        <div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="16" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/><path d="M11 9l-2 3h3l-2 3"/></svg></div>
-        <h3>USB-C Rechargeable</h3><p>Charge anywhere — laptop, power bank, car. 10+ blends per charge.</p>
-      </div>
-      <div class="f-card" data-reveal style="--d:.07s">
-        <div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
-        <h3>10-Second Blend</h3><p>Powerful 200W motor pulverizes ice, frozen fruit, and greens in seconds.</p>
-      </div>
-      <div class="f-card" data-reveal style="--d:.14s">
-        <div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10l-1.2 18H8.2L7 3z"/><line x1="9" y1="8" x2="15" y2="8"/></svg></div>
-        <h3>400ml Capacity</h3><p>Perfect single-serve size. Blend, sip, and go — one less dish to wash.</p>
-      </div>
-      <div class="f-card" data-reveal style="--d:.21s">
-        <div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z"/><path d="M9.5 13.5a2.5 2.5 0 0 0 2.5 2.5"/></svg></div>
-        <h3>Self-Cleaning</h3><p>Add water + a drop of soap, blend 10 seconds, rinse. That's it.</p>
-      </div>
-      <div class="f-card" data-reveal style="--d:.28s">
-        <div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1.2 13H7.2L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></div>
-        <h3>Leak-Proof Lid</h3><p>Toss it in your bag with zero worries. Double-seal silicone ring.</p>
-      </div>
-      <div class="f-card" data-reveal style="--d:.35s">
-        <div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.2"/><circle cx="6.5" cy="14.5" r="3.2"/><circle cx="17.5" cy="14.5" r="3.2"/></svg></div>
-        <h3>Three Colorways</h3><p>Blush, porcelain, forest. Matte finish, soft-touch grip, desk-worthy.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ================= GALLERY : parallax mosaic ================= -->
-<section class="section gallery" id="gallery">
-  <div class="container">
-    <div class="head">
-      <div class="label" data-reveal>Gallery</div>
-      <h2 class="section-title" data-reveal style="--d:.08s">See it <em>in action</em></h2>
-    </div>
-    <div class="mosaic">
-      <div class="col" data-plx="0.06">
-        <div class="ph" data-reveal><img src="assets/gallery-wild.jpg" alt="Portable Blender in use" loading="lazy"><span class="tag">In the wild</span></div>
-        <div class="ph" data-reveal style="--d:.08s"><img src="assets/gallery-brand.jpg" alt="Blend in color — voltecharged" loading="lazy"></div>
-      </div>
-      <div class="col" data-plx="-0.08">
-        <div class="ph tall" data-reveal style="--d:.12s"><img src="https://cdn.shopify.com/s/files/1/1010/2482/5658/files/3452ef32-2bb4-45eb-b70e-d3ad4888d5a5.jpg?v=1784389752" alt="Porcelain white studio shot" loading="lazy"><span class="tag">Studio</span></div>
-        <div class="ph" data-reveal style="--d:.18s"><img src="assets/gallery-blush.jpg" alt="Blush pink Portable Blender duo" loading="lazy"><span class="tag">Blush</span></div>
-      </div>
-      <div class="col" data-plx="0.1">
-        <div class="ph" data-reveal style="--d:.2s"><img src="assets/gallery-demo.jpg" alt="Portable Blender on the counter" loading="lazy"><span class="tag">From the demo</span></div>
-        <div class="ph tall" data-reveal style="--d:.26s"><img src="assets/gallery-unboxed.jpg" alt="Portable Blender with packaging" loading="lazy"><span class="tag">Unboxed</span></div>
-      </div>
-      <!-- TODO(ugc): once the media agent writes assets/ugc/UGC-SOURCES.json
-           and the ugc-softserve-*.mp4 clips, add ONE tile per KEEP clip here so
-           this mosaic is not 100% blender imagery, e.g.
-             <div class="ph" data-reveal><img src="assets/ugc/ugc-softserve-01.jpg" alt="Soft Serve Maker in use" loading="lazy"><span class="tag">Soft serve</span></div>
-           (a poster still per clip, or drop the still if only the video exists).
-           Rejected clips: never. See UGC-SOURCES.json for the verdicts. -->
-    </div>
-  </div>
-</section>
-
-<!-- ================= UGC VIDEO CAROUSEL ================= -->
-<section id="ugc">
-  <p class="eyebrow">#voltecharged</p>
-  <h2>Real blends. <em>Real people.</em></h2>
-  <p class="ugc-sub">Tap a clip to bring it front and center — or just watch them roll.</p>
-  <div class="ugc-stage" id="ugcStage"></div>
-</section>
-
-<!-- ================= REVIEWS ================= -->
-<section class="section reviews" id="reviews">
-  <div class="container">
-    <div class="head">
-      <div class="label" data-reveal>Reviews</div>
-      <h2 class="section-title" data-reveal style="--d:.08s">What people are <em>saying</em></h2>
-    </div>
-    <div class="reviews-grid">
-      <div class="r-card" data-reveal style="--d:0s">
-        <div class="stars">★★★★★</div>
-        <blockquote>"Obsessed with the color! I keep it on my desk at work and my smoothies are ready before my morning coffee. Game changer."</blockquote>
-        <div class="who">— Morgan K.</div>
-      </div>
-      <div class="r-card" data-reveal style="--d:.1s">
-        <div class="stars">★★★★★</div>
-        <blockquote>"I've tried 4 portable blenders. This one actually blends frozen fruit without chunks. The blush pink is adorable too."</blockquote>
-        <div class="who">— Jessa T.</div>
-      </div>
-      <div class="r-card" data-reveal style="--d:.2s">
-        <div class="stars">★★★★★</div>
-        <blockquote>"Bought for my girlfriend — she uses it every single day. The USB-C charging is clutch, no more hunting for weird cables."</blockquote>
-        <div class="who">— David R.</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ================= CTA ================= -->
-<section class="cta" id="shop">
-  <div class="big-ghost">Blend in style</div>
-  <div class="price" data-reveal>$49.99</div>
-  <h2 data-reveal style="--d:.06s">Ready to <em>blend in style</em>?</h2>
-  <p data-reveal style="--d:.12s">Free shipping &nbsp;•&nbsp; 30-day money-back guarantee &nbsp;•&nbsp; Ships from Texas</p>
-  <div class="cta-actions">
-    <button class="btn btn-primary" data-buy data-reveal style="--d:.18s;font-size:15px;padding:19px 46px">Shop Now</button>
-    <a class="btn btn-outline" href="#new-product" data-reveal style="--d:.24s">See the new drop</a>
-  </div>
-</section>
-
-<footer>
-  <div class="f-logo"><img class="f-mark" src="assets/vc-mark.png" alt="Voltecharged" width="80" height="58" loading="lazy" decoding="async"><span>voltecharged</span></div>
-  <div class="f-tag">blend in color, live in motion.</div>
-  <div class="f-links">
+  <div class="mobile-nav" id="mobileNav">
     <a href="blender.html">Portable Blender</a>
     <a href="soft-serve.html">Soft Serve Maker</a>
     <a href="coffee.html">Capsule Coffee Maker</a>
-    <a href="#new-product">New Drop</a>
-    <a href="#features">Features</a>
-    <a href="#gallery">Gallery</a>
-    <a href="#reviews">Reviews</a>
-    <a href="#shop">Shop</a>
-    <a href="privacy.html">Privacy Policy</a>
-    <a href="terms.html">Terms of Service</a>
+    <a href="index.html#collection">The collection</a>
+    <a href="index.html#faq">FAQ</a>
   </div>
-  <small>&copy; 2026 voltecharged. All rights reserved.<br>Secure checkout — Apple Pay, Shop Pay &amp; all major cards accepted.</small>
-</footer>
-
-<!-- ================= CART DRAWER ================= -->
+</header>
 <div class="cart-overlay" id="cartOverlay"></div>
-<aside class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-label="Shopping cart">
+<aside class="cart-drawer" id="cartDrawer" aria-label="Shopping bag" aria-hidden="true">
   <div class="cd-head">
-    <h3>Your cart <span class="cd-count" id="cdCount"></span></h3>
-    <button class="cd-close" id="cdClose" aria-label="Close cart">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
+    <h2>Your bag <span id="cdCount"></span></h2>
+    <button class="cd-close" id="cdClose" aria-label="Close bag">
+      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
     </button>
   </div>
   <div class="cd-items" id="cdItems"></div>
   <div class="cd-foot" id="cdFoot">
-    <div class="cd-sub"><span>Subtotal</span><b id="cdSubtotal">$0.00</b></div>
-    <div class="cd-ship">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-      Free shipping · 30-day money-back guarantee
-    </div>
-    <button class="cd-checkout" id="cdCheckout">
-      <span id="cdCheckoutLabel">Checkout</span>
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
-    </button>
+    <div class="cd-sum"><span>Subtotal</span><b id="cdSubtotal">$0.00</b></div>
+    <div class="cd-ship">Taxes and shipping are calculated at checkout.</div>
+    <button class="btn btn--wide" id="cdCheckout"><span id="cdCheckoutLabel">Checkout</span></button>
   </div>
 </aside>
 
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
-<script src="assets/vc-shop.js?v=2"></script>
-<script>
-/* ============================================================
-   SHOPIFY CHECKOUT WIRING
-   domain + variant IDs — swap in the real white/green variant
-   IDs from your Shopify admin when you have them.
-============================================================ */
-/* The cart core (products, variant IDs, drawer, checkout permalink) lives in
-   assets/vc-shop.js — ONE source of truth, shared with blender.html and
-   soft-serve.html. Adding a product = one entry in VC.PRODUCTS; see the header
-   of that file for the product-#3 (capsule coffee maker) checklist and the
-   "publish new products to the Online Store channel or checkout 404s" rule.
-
-   variantId() no longer falls back to another colourway or size: an unknown
-   key/size returns null, warns on the console, shows a toast and refuses the
-   add, so the wrong item can never be sold silently. */
-const SHOPIFY_DOMAIN = VC.SHOPIFY_DOMAIN;
-const VARIANT_IDS    = VC.VARIANTS;        // colourKey → { size → variantId } (read-only view)
-const variantId      = VC.variantId;
-const priceOf        = VC.priceOf;
-const addToCart      = VC.addToCart;       // returns false (adds nothing) on a bad key/size
-const UNIT_PRICE     = VC.PRODUCTS.blender.price;
-let selectedSize = '380';
-
-/* ============================================================
-   VOLTECHARGED KITCHEN — countertop soft serve maker (new drop)
-   One size only, four colourways, $49.99 each. Every entry below
-   is a LIVE Shopify variant ID for the 4 US-plug SKUs, so the
-   existing cart + checkout permalink work untouched.
-============================================================ */
-const SS_PRICE = VC.PRODUCTS.softServe.price;
-const SS_SIZE  = 'one';
-const SS_ITEMS = [
-  { key:'ss-peach',     name:'Peach',
-    sku:'SU00154521-Peach color-US Plug',      variantId:'54081497465146',
-    swatch:'#d8aac4', accent:'#c9779b', panel:'#fbeaf3', wash:'#fdf4f9',
-    ghost:'rgba(201,119,155,.09)', shadow:'rgba(201,119,155,.34)',
-    img:'https://cdn.shopify.com/s/files/1/1010/2482/5658/files/e98aa9f03c3ff8d216213aa94b43421c.jpg?v=1789657824' },
-  { key:'ss-lightblue', name:'Light Blue',
-    sku:'SU00154521-Light blue-US Plug',       variantId:'54081497497914',
-    swatch:'#a6c2bd', accent:'#5b9b93', panel:'#e6f0ee', wash:'#f1f8f6',
-    ghost:'rgba(91,155,147,.11)', shadow:'rgba(91,155,147,.32)',
-    img:'https://cdn.shopify.com/s/files/1/1010/2482/5658/files/07a77eddd8bc720541b796fab2868649.jpg?v=1789657825' },
-  { key:'ss-pink',      name:'Pink',
-    sku:'SU00154521-Pink-US Plug',             variantId:'54081497530682',
-    swatch:'#dc94ac', accent:'#d47287', panel:'#fbe6ec', wash:'#fdeef2',
-    ghost:'rgba(212,114,135,.08)', shadow:'rgba(212,114,135,.42)',
-    img:'https://cdn.shopify.com/s/files/1/1010/2482/5658/files/9c735dbe5cfa7e92df466fd48ba8f0cb_d1d0eb90-9582-42aa-b056-5cd29989565c.jpg?v=1789657827' },
-  { key:'ss-skyblue',   name:'Sky Blue',
-    sku:'SU00154521-Sky blue-US Plug',         variantId:'54081497563450',
-    swatch:'#67b6c3', accent:'#4193a4', panel:'#e2f1f4', wash:'#eef8fa',
-    ghost:'rgba(65,147,164,.11)', shadow:'rgba(65,147,164,.34)',
-    img:'https://cdn.shopify.com/s/files/1/1010/2482/5658/files/29addd380dd047407dda2a126946e68d_43a79067-7910-41d2-beec-df0dd8bbe4f6.jpg?v=1789657829' }
-];
-/* Soft-serve colourways are declared in assets/vc-shop.js (VC.PRODUCTS.softServe)
-   — this page only holds their presentation data. Fail loudly in the console if
-   the two ever drift apart (a wrong variant id here would sell the wrong item). */
-SS_ITEMS.forEach(it => {
-  const vc = VC.ITEMS[it.key];
-  if (!vc || vc.variants[SS_SIZE] !== it.variantId) {
-    console.error('[voltecharged] soft-serve variant mapping drift', it.key, it.variantId, vc && vc.variants);
-  }
-});
-const SS_SHOTS = [
-  { src:'https://cdn.shopify.com/s/files/1/1010/2482/5658/files/29addd380dd047407dda2a126946e68d.jpg?v=1789657821', label:'Top view — one-button start' },
-  { src:'https://cdn.shopify.com/s/files/1/1010/2482/5658/files/9ded177371c193f2bd4d629f94213bff.jpg?v=1789657821', label:'Freezing bowl, lid and mixing paddle' },
-  { src:'https://cdn.shopify.com/s/files/1/1010/2482/5658/files/5b554311989604d71679e0d3db82eb6a.jpg?v=1789657821', label:'Specs — 500ml · 34 rpm · 12W' }
-];
-function ssItem(key){ return SS_ITEMS.find(i => i.key === key); }
-/* priceOf() now comes from assets/vc-shop.js (VC.priceOf) — the old local
-   version only knew "soft-serve or blender", which is exactly the silent
-   fallback this change removes. */
-
-/* ============================================================
-   HERO — 3-image shuffle carousel
-============================================================ */
-const VARIANTS = [
-  { key:'pink',  name:'Blush Pink',      ghost:'BLUSH',
-    line:'The original blush. Pretty enough to live on your desk — powerful enough to crush ice, frozen fruit and greens in ten seconds flat.',
-    bg:'#eba8b7', ink:'#3d2c32', sub:'rgba(61,44,50,.72)', swatch:'#f2b6c2',
-    price:'$49.99', accent:'#d47287', panel:'#fbe6ec', wash:'#fdeef2',
-    ghostColor:'rgba(212,114,135,.08)', shadow:'rgba(212,114,135,.42)' },
-  { key:'white', name:'Porcelain White', ghost:'CLOUD',
-    line:'Clean porcelain white. Minimal on the counter, maximal in the cup — same 200W bite, zero visual noise.',
-    bg:'#e8e1d6', ink:'#443b33', sub:'rgba(68,59,51,.68)', swatch:'#f4f1ec',
-    price:'$49.99', accent:'#a98a63', panel:'#f2ede4', wash:'#f7f3ec',
-    ghostColor:'rgba(169,138,99,.1)', shadow:'rgba(169,138,99,.4)' },
-  { key:'green', name:'Forest Green',    ghost:'FOREST',
-    line:'Deep forest green. Bold color, same ice-crushing motor — for the one who never orders the plain latte.',
-    bg:'#2e4a3a', ink:'#f6f0e6', sub:'rgba(246,240,230,.7)', swatch:'#2e4a3a',
-    price:'$49.99', accent:'#3f6b52', panel:'#e3ece5', wash:'#eef4ef',
-    ghostColor:'rgba(46,74,58,.09)', shadow:'rgba(63,107,82,.4)' }
-];
-/* shared lifestyle shots for the carousel thumbnail strip */
-const LIFESTYLE = [
-  { src:'assets/gallery-wild.jpg',    label:'In the wild' },
-  { src:'assets/gallery-demo.jpg',    label:'On the counter' },
-  { src:'assets/gallery-unboxed.jpg', label:'Unboxed' }
-];
-
-/* ============================================================
-   HERO — one hero, the store's three products (owner, 2026-09-22)
-   "the same way the hero is set up we just want to add a small product
-    selector on the hero that allows us to switch to a different product
-    … I really like that hero and how it's laid out, don't change layout"
-
-   * The blender entry reuses the live VARIANTS objects verbatim, so the
-     default state is exactly the hero that shipped.
-   * The nine new cut-outs are framed identically to the blender's
-     (1270×1240 RGBA, subject top y=76, base y=1123, centre x=0.541 — verified
-     with a PIL alpha bbox), so the subject never jumps when the product
-     switches.
-   * `ghost` is ALWAYS the colourway's colour word (BLUSH / PEACH / PURPLE …),
-     never the product name and never a leftover from another product.
-   * bg / ink / sub per colourway are derived from the palette that product
-     already uses in its own showroom card (SS_ITEMS / CF_ITEMS below):
-     bg  = the colourway's own swatch, tinted toward its own accent until the
-           white ghost word clears the live BLUSH ratio (1.94:1);
-     ink = the accent mixed 90% into near-black for a light bg, or the live
-           Forest-Green cream #f6f0e6 for a dark bg;
-     sub = that ink at .72 alpha (light) / .70 (dark), sized to beat the live
-           BLUSH paragraph ratio (3.72:1).
-     Measured, all nine clear the three live blender states' own worst ratio
-     for every hero element (ghost 1.94 / kick 3.56 / name 6.74 / line 3.72) —
-     the fallback is the same Forest-Green treatment the live site already
-     uses for its dark colourway.
-   * The colourway KEYS are the live Shopify colourway keys from
-     assets/vc-shop.js: the CTA therefore adds the on-stage product and
-     colourway to the very same cart, with the blender keeping the showroom's
-     selectedSize exactly as before.
-============================================================ */
-const heroProducts = [
-  { id:'blender', kick:'Portable Blender', spec:'Portable Blender · 400ml · USB-C',
-    size:null, /* null = the showroom's selectedSize, i.e. today's behaviour */
-    /* the live VARIANTS objects are reused as-is (the showroom below reads the
-       same array); the hero only adds the explicit cut-out path, because the
-       showroom builds `assets/blender-<key>.png` on the fly instead */
-    colors: VARIANTS.map(v => Object.assign({}, v, { img:'assets/blender-' + v.key + '.png' })) },
-  { id:'softServe', kick:'Soft Serve Maker', spec:'Soft Serve Maker · 500ml · 12W',
-    size:'one',
-    colors:[
-      { key:'ss-peach', name:'Peach', ghost:'PEACH', img:'assets/softserve-peach.png',
-        line:'Peach: 500 ml of soft serve in about fifteen minutes. One button, no ice and no rock salt — the gel bowl does the freezing.',
-        swatch:'#d8aac4', bg:'#d8aac4', ink:'#34232c', sub:'rgba(52,35,44,.72)' },
-      { key:'ss-lightblue', name:'Light Blue', ghost:'MINT', img:'assets/softserve-light-blue.png',
-        line:'Light blue: the same 500 ml gel bowl, one button and about fifteen minutes — soft serve, sorbet or frozen yoghurt.',
-        swatch:'#a6c2bd', bg:'#a4c1bc', ink:'#2a272c', sub:'rgba(42,39,44,.72)' },
-      { key:'ss-pink', name:'Pink', ghost:'PINK', img:'assets/softserve-pink.png',
-        line:'Pink: 500 ml a batch at 12 W, churned at about 34 rpm for a scoopable texture. No ice, no rock salt, no parlour run.',
-        swatch:'#dc94ac', bg:'#774250', ink:'#f6f0e6', sub:'rgba(246,240,230,.7)' },
-      { key:'ss-skyblue', name:'Sky Blue', ghost:'SKY', img:'assets/softserve-sky-blue.png',
-        line:'Sky blue: freeze the bowl, add your mix, press one button — about fifteen minutes to 500 ml of soft serve.',
-        swatch:'#67b6c3', bg:'#2c5865', ink:'#f6f0e6', sub:'rgba(246,240,230,.7)' }
-    ] },
-  { id:'coffeeMaker', kick:'Capsule Coffee Maker', spec:'Capsule Coffee Maker · 0.5L · Hot & Cold',
-    size:'one',
-    /* assets/coffee-forest-green.png is the SALON-supplied cut-out of this
-       card's "Sage Green" colourway (cm-green) — the filename is the source
-       render's, the colourway name is the store's. */
-    colors:[
-      { key:'cm-white', name:'Porcelain White', ghost:'PORCELAIN', img:'assets/coffee-porcelain-white.png',
-        line:'Porcelain white: capsule-fed and cordless — hot extraction for the morning shot, cold extraction when the weather says otherwise.',
-        swatch:'#f4f1ec', bg:'#c5b9ac', ink:'#302629', sub:'rgba(48,38,41,.72)' },
-      { key:'cm-green', name:'Sage Green', ghost:'SAGE', img:'assets/coffee-forest-green.png',
-        line:'Sage green: drop in a capsule, or your own grounds in the 5.1 cm powder bowl — the pump pushes the shot straight into the glass.',
-        swatch:'#7f9a7d', bg:'#455744', ink:'#f6f0e6', sub:'rgba(246,240,230,.7)' },
-      { key:'cm-silver', name:'Brushed Silver', ghost:'SILVER', img:'assets/coffee-brushed-silver.png',
-        line:'Brushed silver: aluminium alloy body and a 0.5 litre tank, with the bracket stand holding the extractor over your glass while it pours.',
-        swatch:'#c9ccd1', bg:'#b7bbc1', ink:'#2c232a', sub:'rgba(44,35,42,.72)' },
-      { key:'cm-black', name:'Matte Black', ghost:'BLACK', img:'assets/coffee-matte-black.png',
-        line:'Matte black: rated at 36 V or less, so once it is charged there is no outlet to hunt for. One touch switches hot to cold extraction.',
-        swatch:'#2b2b2e', bg:'#48494f', ink:'#f6f0e6', sub:'rgba(246,240,230,.7)' },
-      { key:'cm-purple', name:'Deep Purple', ghost:'PURPLE', img:'assets/coffee-deep-purple.png',
-        line:'Deep purple: capsule or powder bowl, hot or cold, cordless at 36 V or less — a 0.5 litre tank small enough to live on a desk.',
-        swatch:'#5b3f7a', bg:'#593e79', ink:'#f6f0e6', sub:'rgba(246,240,230,.7)' }
-    ] }
-];
-
-const heroEl    = document.querySelector('.hero');
-const items     = [...document.querySelectorAll('.hero .item')];
-const ghostEl   = document.getElementById('ghost');
-const nameEl    = document.getElementById('heroName');
-const lineEl    = document.getElementById('heroLine');
-const kickEl    = document.getElementById('heroKick');
-const specEl    = document.querySelector('.hero .hud-tl');
-const noteEl    = document.querySelector('.hero .price-note');
-const swWrap    = document.getElementById('swatches');
-const chipWrap  = document.getElementById('heroProducts');
-const nav       = document.getElementById('nav');
-const ANIM_MS   = 650;
-
-let heroP       = 0;   // active product (index into heroProducts)
-let activeIndex = 0;   // active colourway within the active product
-let isAnimating = false;
-let autoTimer   = null;
-let idleTimer   = null;
-let activeShowroomSync = null; // set below once the product showroom defines selectColor
-let syncing     = false;       // true while the showroom below is driving the hero
-
-const heroProduct = () => heroProducts[heroP];
-const heroColors  = () => heroProduct().colors;
-
-/* drift check — a hero colourway key that the shared shop core does not know
-   would let the hero show a colourway the cart cannot sell; fail loudly, the
-   same way the coffee card below checks its own variant map. */
-heroProducts.forEach(p => p.colors.forEach(c => {
-  const it = VC.ITEMS[c.key];
-  if (!it || it.product !== p.id)
-    console.error('[voltecharged] hero colourway drift — not a colourway of ' + p.id + ':', c.key);
-}));
-
-/* ---- the three-item shuffle ----------------------------------------------
-   With three colourways the live hero rotates the roles between the three DOM
-   items (item k holds colourway k, the item holding "center" moves out to
-   "left", the one on "right" becomes "center"). `slots` says which DOM node
-   currently holds each role, so the same animation works for 3, 4 or 5
-   colourways: right -> center -> left to go forward, the mirror to go back. */
-let slots = { center:0, left:2, right:1 };
-function resetSlots(){ slots = { center:0, left:2, right:1 }; }
-function rotateSlots(dir){
-  const s = slots;
-  slots = dir === 'next'
-    ? { center:s.right, left:s.center, right:s.left }
-    : { center:s.left,  left:s.right,  right:s.center };
-}
-
-/* preload — the blender's three first (as before), the other two products'
-   cut-outs once the page has settled, so the first switch is instant without
-   holding up the landing page's first paint. */
-const preloaded = new Set();
-function preload(p){
-  p.colors.forEach(c => {
-    if (preloaded.has(c.img)) return;
-    preloaded.add(c.img);
-    const im = new Image(); im.src = c.img;
-  });
-}
-preload(heroProducts[0]);
-const warmOtherProducts = () => heroProducts.slice(1).forEach(preload);
-if ('requestIdleCallback' in window) requestIdleCallback(warmOtherProducts, { timeout:4000 });
-else setTimeout(warmOtherProducts, 2000);
-
-/* product chips — same visual language as the colour swatches, but showing the
-   colourway each product is on, so the chip doubles as a "what you'd get" cue */
-const chipEls = heroProducts.map((p, i) => {
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.className = 'pchip' + (i === 0 ? ' on' : '');
-  b.dataset.pid = p.id;
-  b.title = p.kick;
-  b.setAttribute('aria-label', 'Show the ' + p.kick);
-  b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
-  const im = document.createElement('img');
-  im.alt = ''; im.draggable = false;
-  im.src = p.colors[0].img;
-  b.appendChild(im);
-  b.addEventListener('click', () => { selectProduct(i); userInteracted(); });
-  b.addEventListener('mouseenter', () => preload(p));
-  b.addEventListener('focus', () => preload(p));
-  chipWrap.appendChild(b);
-  return b;
-});
-function paintChips(){
-  chipEls.forEach((b, i) => {
-    const p = heroProducts[i];
-    const c = p.colors[i === heroP ? activeIndex : (p.chipIdx || 0)];
-    const im = b.querySelector('img');
-    if (im.getAttribute('src') !== c.img) im.setAttribute('src', c.img);
-    b.classList.toggle('on', i === heroP);
-    b.setAttribute('aria-pressed', i === heroP ? 'true' : 'false');
-  });
-}
-
-/* the colour dots for whichever product is on stage (3 / 4 / 5 of them) */
-function buildSwatches(){
-  swWrap.innerHTML = '';
-  heroColors().forEach((v, i) => {
-    const b = document.createElement('button');
-    b.className = 'swatch' + (i === activeIndex ? ' on' : '');
-    b.style.background = v.swatch;
-    b.setAttribute('aria-label', v.name);
-    b.addEventListener('click', () => { selectColorway(i); userInteracted(); });
-    swWrap.appendChild(b);
-  });
-}
-
-function paintItem(el, role, color){
-  el.dataset.role = role;
-  const img = el.querySelector('img');
-  if (img.getAttribute('src') !== color.img) img.setAttribute('src', color.img);
-  img.alt = heroProduct().kick + ' — ' + color.name;
-}
-
-function apply(){
-  const colors = heroColors();
-  const n      = colors.length;
-  const v      = colors[activeIndex];
-  const p      = heroProduct();
-  paintItem(items[slots.center], 'center', v);
-  paintItem(items[slots.left],   'left',   colors[(activeIndex + n - 1) % n]);
-  paintItem(items[slots.right],  'right',  colors[(activeIndex + 1) % n]);
-
-  heroEl.style.background = v.bg;
-  document.documentElement.style.setProperty('--hero-ink', v.ink);
-  document.documentElement.style.setProperty('--hero-sub', v.sub);
-  ghostEl.classList.add('swap');
-  setTimeout(() => { ghostEl.textContent = v.ghost; ghostEl.classList.remove('swap'); }, 240);
-  nameEl.textContent = v.name;
-  lineEl.textContent = v.line;
-  kickEl.textContent = p.kick;
-  if (specEl) specEl.textContent = p.spec;
-  /* all three products are $49.99 and all three ship free (their own PDPs say
-     so) — the figure is read from the shared shop core, never typed twice */
-  if (noteEl) noteEl.textContent = '$' + VC.PRODUCTS[p.id].price.toFixed(2) + ' · Free Shipping';
-  [...swWrap.children].forEach((s, i) => s.classList.toggle('on', i === activeIndex));
-  p.chipIdx = activeIndex;   // chips remember the colourway they were left on
-  paintChips();
-  /* the showroom below only ever shows the blender: never let the hero drag it
-     to another colourway while a different product is on stage */
-  if (activeShowroomSync && p.id === 'blender' && !syncing) activeShowroomSync(activeIndex);
-}
-
-function navigate(dir){
-  if (isAnimating) return;
-  isAnimating = true;
-  const n = heroColors().length;
-  activeIndex = (activeIndex + (dir === 'next' ? 1 : n - 1)) % n;
-  rotateSlots(dir);
-  apply();
-  setTimeout(() => { isAnimating = false; }, ANIM_MS);
-}
-/* colourway picked in the hero's own swatch row */
-function selectColorway(i){
-  if (isAnimating || i === activeIndex) return;
-  isAnimating = true;
-  activeIndex = i;
-  resetSlots();
-  apply();
-  setTimeout(() => { isAnimating = false; }, ANIM_MS);
-}
-/* colourway picked in the blender SHOWROOM further down the page (it calls
-   goTo(i)): that also brings the hero back to the blender product, since the
-   showroom's colourways only exist for the blender. */
-function goTo(i){
-  if (isAnimating) return;
-  if (heroP === 0 && activeIndex === i) return;
-  isAnimating = true;
-  heroP = 0;
-  activeIndex = i;
-  resetSlots();
-  buildSwatches();
-  syncing = true; apply(); syncing = false;
-  setTimeout(() => { isAnimating = false; }, ANIM_MS);
-}
-/* product picked in the chip row — the whole hero follows */
-function selectProduct(i){
-  if (isAnimating || i === heroP) return;
-  isAnimating = true;
-  heroProduct().chipIdx = activeIndex;   // remember where we left that product
-  heroP = i;
-  activeIndex = 0;
-  preload(heroProducts[i]);
-  rotateSlots('next');                   // the same shuffle as a colour step
-  buildSwatches();
-  apply();
-  setTimeout(() => { isAnimating = false; }, ANIM_MS);
-}
-/* The blender showroom further down the page is the only card that shares the
-   hero's colourways, so any click in its swatch row brings the hero back to the
-   blender — including a click on the colourway that card is already on, which
-   the card itself treats as a no-op (`if (i === prIndex) return`). The hero
-   takes the colourway that card is showing, so the two can never disagree. */
-function heroBackToBlender(){
-  if (heroP === 0 || isAnimating) return;
-  const on = [...document.querySelectorAll('#prSwatches .pr-swatch')]
-    .findIndex(s => s.classList.contains('on'));
-  isAnimating = true;
-  heroP = 0;
-  if (on >= 0) activeIndex = on;
-  resetSlots();
-  buildSwatches();
-  syncing = true; apply(); syncing = false;
-  setTimeout(() => { isAnimating = false; }, ANIM_MS);
-}
-
-document.getElementById('prevBtn').addEventListener('click', () => { navigate('prev'); userInteracted(); });
-document.getElementById('nextBtn').addEventListener('click', () => { navigate('next'); userInteracted(); });
-window.addEventListener('keydown', e => {
-  if (e.key === 'ArrowLeft')  { navigate('prev'); userInteracted(); }
-  if (e.key === 'ArrowRight') { navigate('next'); userInteracted(); }
-});
-
-/* gentle auto-rotate, backs off when the user takes over */
-let rotationStopped = false;
-function startAuto(){ autoTimer = setInterval(() => navigate('next'), 6000); }
-/* permanent stop — used once the shopper picks a colourway in the showroom, so
-   the hero can never change the product they are looking at / about to buy */
-function stopRotation(){
-  rotationStopped = true;
-  clearInterval(autoTimer); autoTimer = null; clearTimeout(idleTimer);
-}
-function userInteracted(){
-  if (rotationStopped) return;
-  clearInterval(autoTimer); clearTimeout(idleTimer);
-  idleTimer = setTimeout(startAuto, 14000);
-}
-buildSwatches();
-apply();
-startAuto();
-
-/* buy buttons add the product + colourway currently on stage to the cart.
-   The size comes from the hero product itself: the blender keeps the
-   showroom's selectedSize (today's behaviour, unchanged), the two single-size
-   products use their only size, and every key below is a live Shopify
-   colourway key from assets/vc-shop.js. */
-document.querySelectorAll('[data-buy]').forEach(b =>
-  b.addEventListener('click', () => {
-    const p = heroProduct();
-    addToCart(heroColors()[activeIndex].key, p.size || selectedSize, 1);
-  })
-);
-
-/* ============================================================
-   PRODUCT SHOWROOM — carousel + details (its own state,
-   echoes the hero's color-pan + crossfade animation language)
-============================================================ */
-const prRoot = document.getElementById('shop-product');
-if (prRoot) {
-  const prMain     = document.getElementById('prMain');
-  const prThumbs   = document.getElementById('prThumbs');
-  const prSwatches = document.getElementById('prSwatches');
-  const prWordEl   = document.getElementById('prWord');
-  const prNameEl   = document.getElementById('prName');
-  const prBadgeEl  = document.getElementById('prBadge');
-  const prPriceEl  = document.getElementById('prPrice');
-  const prDescEl   = document.getElementById('prDesc');
-  const prSwName   = document.getElementById('prSwatchName');
-  const qtyVal     = document.getElementById('qtyVal');
-
-  let prIndex = 0;   // active colorway
-  let qty = 1;
-
-  /* build the thumbnail strip: colorway product shot + 3 lifestyle shots */
-  function views(){
-    const v = VARIANTS[prIndex];
-    return [
-      { src:`assets/blender-${v.key}.png`, label:v.name, prod:true },
-      ...LIFESTYLE
-    ];
-  }
-
-  /* fade a new image onto the main stage (mirrors hero crossfade) */
-  function setMain(src){
-    const img = document.createElement('img');
-    img.src = src; img.alt = 'Portable Blender';
-    img.draggable = false;
-    prMain.appendChild(img);
-    requestAnimationFrame(() => requestAnimationFrame(() => img.classList.add('show')));
-    // clear out old layers once the new one is in
-    [...prMain.querySelectorAll('img')].forEach(old => {
-      if (old !== img){ old.classList.remove('show');
-        setTimeout(() => old.remove(), 550); }
-    });
-  }
-
-  function renderThumbs(activeView){
-    const vs = views();
-    prThumbs.innerHTML = '';
-    vs.forEach((view, i) => {
-      const t = document.createElement('button');
-      t.className = 'pr-thumb' + (view.prod ? ' prod' : '') + (i === activeView ? ' on' : '');
-      t.innerHTML = `<img src="${view.src}" alt="${view.label}" loading="lazy">`;
-      t.addEventListener('click', () => {
-        setMain(view.src);
-        [...prThumbs.children].forEach((c, ci) => c.classList.toggle('on', ci === i));
-      });
-      prThumbs.appendChild(t);
-    });
-  }
-
-  /* colorway swatches */
-  VARIANTS.forEach((v, i) => {
-    const s = document.createElement('button');
-    s.className = 'pr-swatch' + (i === 0 ? ' on' : '');
-    s.style.background = v.key === 'green'
-      ? v.swatch
-      : `radial-gradient(circle at 32% 28%, #fff5, transparent 55%), ${v.swatch}`;
-    s.setAttribute('aria-label', v.name);
-    s.addEventListener('click', () => selectColor(i, true));
-    /* the hero is showing one product at a time: picking a blender colourway
-       here always brings the hero back to the blender (the card is a no-op
-       when it is already on that colourway, so the hero is told separately) */
-    s.addEventListener('click', () => heroBackToBlender());
-    prSwatches.appendChild(s);
-  });
-
-  function paint(){
-    const v = VARIANTS[prIndex];
-    prRoot.style.setProperty('--pr-accent', v.accent);
-    prRoot.style.setProperty('--pr-panel',  v.panel);
-    prRoot.style.setProperty('--pr-wash',   v.wash);
-    prRoot.style.setProperty('--pr-ghost',  v.ghostColor);
-    prRoot.style.setProperty('--pr-shadow', v.shadow);
-    prNameEl.textContent  = '— ' + v.name;
-    prBadgeEl.textContent = v.name;
-    prPriceEl.textContent = v.price;
-    prDescEl.textContent  = v.line;
-    prSwName.textContent  = v.name;
-    prWordEl.classList.add('swap');
-    prWordEl.textContent  = v.ghost;
-    [...prSwatches.children].forEach((s, i) => s.classList.toggle('on', i === prIndex));
-  }
-
-  function selectColor(i, fromUser){
-    if (i === prIndex) return;
-    prIndex = i;
-    paint();
-    setMain(`assets/blender-${VARIANTS[i].key}.png`);
-    renderThumbs(0);
-    goTo(i); // keep hero carousel in sync
-    /* If the SHOPPER picked this colourway, the hero's 6s auto-rotate must stop
-       for good. Otherwise it keeps spinning, drags the showroom with it, and the
-       card changes colour under their finger — so Add to Cart would add a
-       colourway they never chose. */
-    if (fromUser) stopRotation();
-  }
-  activeShowroomSync = selectColor; // hero → showroom sync (never calls stopRotation)
-
-  /* size selector — feeds the shared selectedSize used by every buy button */
-  const prSizeName = document.getElementById('prSizeName');
-  document.querySelectorAll('#prSizes .pr-size').forEach(btn => {
-    btn.addEventListener('click', () => {
-      stopRotation(); // shopper is choosing — freeze the hero so the card can't swap
-      selectedSize = btn.dataset.size;
-      prSizeName.textContent = `${selectedSize}ml`;
-      document.querySelectorAll('#prSizes .pr-size').forEach(b => b.classList.toggle('on', b === btn));
-    });
-  });
-
-  /* quantity stepper */
-  document.getElementById('qtyMinus').addEventListener('click', () => { qty = Math.max(1, qty - 1); qtyVal.textContent = qty; });
-  document.getElementById('qtyPlus').addEventListener('click', () => { qty = Math.min(9, qty + 1); qtyVal.textContent = qty; });
-
-  /* add-to-cart → cart drawer with the chosen color, size, and quantity */
-  document.getElementById('prBuy').addEventListener('click', () => {
-    stopRotation(); // buying this exact colourway: never let the hero swap it mid-click
-    addToCart(VARIANTS[prIndex].key, selectedSize, qty);
-  });
-
-  /* init */
-  paint();
-  renderThumbs(0);
-  setMain(`assets/blender-${VARIANTS[0].key}.png`);
-}
-
-/* ============================================================
-   SMOOTH SCROLL (Lenis) + reveals + parallax + video scrub
-============================================================ */
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-let lenis = null;
-if (!reduceMotion && window.Lenis) {
-  lenis = new Lenis({ lerp: 0.11, smoothWheel: true });
-}
-document.querySelectorAll('a[href^="#"]').forEach(a => {
-  a.addEventListener('click', e => {
-    const t = document.querySelector(a.getAttribute('href'));
-    if (!t) return;
-    e.preventDefault();
-    if (lenis) lenis.scrollTo(t, { offset: -60 });
-    else t.scrollIntoView({ behavior: 'smooth' });
-  });
-});
-
-/* nav solid state */
-function navState(){
-  nav.classList.toggle('solid', window.scrollY > window.innerHeight * 0.82);
-}
-
-/* reveal on scroll */
-const io = new IntersectionObserver(es => {
-  es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
-}, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
-document.querySelectorAll('[data-reveal]').forEach(el => io.observe(el));
-
-/* parallax, one rAF loop */
-const plxEls = [...document.querySelectorAll('[data-plx]')];
-
-function tick(time){
-  if (lenis) lenis.raf(time);
-  navState();
-
-  /* parallax columns */
-  if (!reduceMotion) {
-    const vh = window.innerHeight;
-    plxEls.forEach(el => {
-      const r = el.getBoundingClientRect();
-      const d = (r.top + r.height / 2) - vh / 2;
-      el.style.transform = `translateY(${(-d * parseFloat(el.dataset.plx)).toFixed(1)}px)`;
-    });
-  }
-
-  requestAnimationFrame(tick);
-}
-requestAnimationFrame(tick);
-
-/* ============================================================
-   CART DRAWER — owned by assets/vc-shop.js (shared with the product pages).
-   The drawer markup above is unchanged; VC.initCart() wired close / overlay /
-   Escape / checkout and paints the items from the shared product map.
-   Lenis has to be handed over so the drawer can stop the page scroll:
-============================================================ */
-VC.useLenis(lenis);
-
-/* ============================================================
-   NEW DROP — countertop soft serve maker gallery + Add to Bag
-   (its own state, same crossfade language as the showroom; the
-   bag button hands the item to the exact same Shopify cart)
-============================================================ */
-(function(){
-  const ndRoot     = document.getElementById('new-product');
-  if (!ndRoot) return;
-
-  const ndMain     = document.getElementById('ndMain');
-  const ndThumbs   = document.getElementById('ndThumbs');
-  const ndSwatches = document.getElementById('ndSwatches');
-  const ndBadge    = document.getElementById('ndBadge');
-  const ndSwName   = document.getElementById('ndSwName');
-  const ndQtyVal   = document.getElementById('ndQtyVal');
-
-  let ndIndex = 0;   // active colourway
-  let ndQty   = 1;
-
-  /* colourway shot first, then the shared studio shots */
-  function views(){
-    const it = SS_ITEMS[ndIndex];
-    return [{ src: it.img, label: `${it.name} — Soft Serve Maker`, prod: true }, ...SS_SHOTS];
-  }
-
-  function setMain(src, alt){
-    const img = document.createElement('img');
-    img.src = src;
-    img.alt = alt || 'Soft Serve Maker';
-    img.draggable = false;
-    ndMain.appendChild(img);
-    requestAnimationFrame(() => requestAnimationFrame(() => img.classList.add('show')));
-    [...ndMain.querySelectorAll('img')].forEach(old => {
-      if (old !== img){ old.classList.remove('show'); setTimeout(() => old.remove(), 550); }
-    });
-  }
-
-  function renderThumbs(activeView){
-    const vs = views();
-    ndThumbs.innerHTML = '';
-    vs.forEach((view, i) => {
-      const t = document.createElement('button');
-      t.className = 'pr-thumb' + (view.prod ? ' prod' : '') + (i === activeView ? ' on' : '');
-      t.innerHTML = `<img src="${view.src}" alt="${view.label}" loading="lazy">`;
-      t.addEventListener('click', () => {
-        setMain(view.src, view.label);
-        [...ndThumbs.children].forEach((c, ci) => c.classList.toggle('on', ci === i));
-      });
-      ndThumbs.appendChild(t);
-    });
-  }
-
-  /* colourway swatches */
-  SS_ITEMS.forEach((it, i) => {
-    const s = document.createElement('button');
-    s.className = 'pr-swatch' + (i === 0 ? ' on' : '');
-    s.style.background = `radial-gradient(circle at 32% 28%, #fff6, transparent 55%), ${it.swatch}`;
-    s.setAttribute('aria-label', `${it.name} — $49.99`);
-    s.addEventListener('click', () => selectColor(i));
-    ndSwatches.appendChild(s);
-  });
-
-  function paint(){
-    const it = SS_ITEMS[ndIndex];
-    ndRoot.style.setProperty('--pr-accent', it.accent);
-    ndRoot.style.setProperty('--pr-panel',  it.panel);
-    ndRoot.style.setProperty('--pr-wash',   it.wash);
-    ndRoot.style.setProperty('--pr-ghost',  it.ghost);
-    ndRoot.style.setProperty('--pr-shadow', it.shadow);
-    ndBadge.textContent  = `New · ${it.name}`;
-    ndSwName.textContent = it.name;
-    [...ndSwatches.children].forEach((s, i) => s.classList.toggle('on', i === ndIndex));
-  }
-
-  function selectColor(i){
-    if (i === ndIndex) return;
-    ndIndex = i;
-    paint();
-    setMain(SS_ITEMS[i].img, `${SS_ITEMS[i].name} — Soft Serve Maker`);
-    renderThumbs(0);
-  }
-
-  /* quantity stepper */
-  document.getElementById('ndQtyMinus').addEventListener('click', () => { ndQty = Math.max(1, ndQty - 1); ndQtyVal.textContent = ndQty; });
-  document.getElementById('ndQtyPlus').addEventListener('click',  () => { ndQty = Math.min(9, ndQty + 1); ndQtyVal.textContent = ndQty; });
-
-  /* Add to Bag → the existing cart drawer + Shopify checkout permalink */
-  document.getElementById('ndBuy').addEventListener('click', () => {
-    addToCart(SS_ITEMS[ndIndex].key, SS_SIZE, ndQty);
-  });
-
-  /* init */
-  paint();
-  renderThumbs(0);
-  setMain(SS_ITEMS[0].img, 'Peach — Soft Serve Maker');
-})();
-/* ============================================================
-   PRODUCT CARD #3 — capsule coffee maker (gallery, swatches, Add to Bag)
-   Its own state, the same crossfade language as the other two cards; the bag
-   button hands the item to the exact same Shopify cart / permalink.
-   Every colourway key here MUST exist in assets/vc-shop.js — the drift check
-   below is what stops a wrong variant id ever being sold.
-============================================================ */
-(function(){
-  const cfRoot = document.getElementById('coffee-maker');
-  if (!cfRoot) return;
-
-  const CF_SIZE  = 'one';
-  const CF_PRICE = VC.PRODUCTS.coffeeMaker.price;
-  /* the five KIT colourways (Shopify product 10444968100154, SKUs AI..AM).
-     `variantId` is a LIVE Shopify variant id and is re-checked against VC below. */
-  const CF_ITEMS = [
-    { key:'cm-white',  name:'Porcelain White', sku:'SUHOASA00487-AI', variantId:'54083967385914',
-      swatch:'#f4f1ec', accent:'#a08d7a', panel:'#f4f1ec', wash:'#faf7f2',
-      ghost:'rgba(160,141,122,.1)', shadow:'rgba(160,141,122,.36)', img:'assets/coffee-hero-white.jpg' },
-    { key:'cm-green',  name:'Sage Green',      sku:'SUHOASA00487-AJ', variantId:'54083967418682',
-      swatch:'#7f9a7d', accent:'#5f7d5c', panel:'#eaf0e8', wash:'#f4f8f2',
-      ghost:'rgba(95,125,92,.1)', shadow:'rgba(95,125,92,.34)', img:'assets/coffee-hero-green.jpg' },
-    { key:'cm-silver', name:'Brushed Silver',  sku:'SUHOASA00487-AK', variantId:'54083967451450',
-      swatch:'#c9ccd1', accent:'#6f7883', panel:'#eceef1', wash:'#f6f7f9',
-      ghost:'rgba(111,120,131,.11)', shadow:'rgba(111,120,131,.34)', img:'assets/coffee-hero-silver.jpg' },
-    { key:'cm-black',  name:'Matte Black',     sku:'SUHOASA00487-AL', variantId:'54083967484218',
-      swatch:'#2b2b2e', accent:'#55585e', panel:'#e9e9ec', wash:'#f4f4f6',
-      ghost:'rgba(43,43,46,.09)', shadow:'rgba(43,43,46,.4)', img:'assets/coffee-hero-black.jpg' },
-    { key:'cm-purple', name:'Deep Purple',     sku:'SUHOASA00487-AM', variantId:'54083967516986',
-      swatch:'#5b3f7a', accent:'#6b4a92', panel:'#efe9f5', wash:'#f7f3fb',
-      ghost:'rgba(107,74,146,.11)', shadow:'rgba(107,74,146,.36)', img:'assets/coffee-hero-purple.jpg' }
-  ];
-  CF_ITEMS.forEach(it => {
-    const vc = VC.ITEMS[it.key];
-    if (!vc || vc.variants[CF_SIZE] !== it.variantId) {
-      console.error('[voltecharged] coffee-maker variant mapping drift', it.key, it.variantId, vc && vc.variants);
-    }
-  });
-  /* gallery shots shown after the active colourway's own photo */
-  const CF_SHOTS = [
-    { src:'assets/coffee-detail-macro.jpg',      label:'Touch control and display, up close' },
-    { src:'assets/coffee-lifestyle-outdoor.jpg', label:'On a campsite table' },
-    { src:'assets/coffee-lifestyle-desk.jpg',    label:'At the desk, next to the laptop' }
-  ];
-
-  const cfMain     = document.getElementById('cfMain');
-  const cfThumbs   = document.getElementById('cfThumbs');
-  const cfSwatches = document.getElementById('cfSwatches');
-  const cfBadge    = document.getElementById('cfBadge');
-  const cfSwName   = document.getElementById('cfSwName');
-  const cfQtyVal   = document.getElementById('cfQtyVal');
-
-  let cfIndex = 0;
-  let cfQty   = 1;
-
-  function cfViews(){
-    const it = CF_ITEMS[cfIndex];
-    return [{ src: it.img, label: `${it.name} — Capsule Coffee Maker`, prod: true }, ...CF_SHOTS];
-  }
-
-  function cfSetMain(src, alt){
-    const img = document.createElement('img');
-    img.src = src;
-    img.alt = alt || 'Capsule Coffee Maker';
-    img.draggable = false;
-    cfMain.appendChild(img);
-    requestAnimationFrame(() => requestAnimationFrame(() => img.classList.add('show')));
-    [...cfMain.querySelectorAll('img')].forEach(old => {
-      if (old !== img){ old.classList.remove('show'); setTimeout(() => old.remove(), 550); }
-    });
-  }
-
-  function cfRenderThumbs(activeView){
-    const vs = cfViews();
-    cfThumbs.innerHTML = '';
-    vs.forEach((view, i) => {
-      const t = document.createElement('button');
-      t.className = 'pr-thumb' + (view.prod ? ' prod' : '') + (i === activeView ? ' on' : '');
-      t.innerHTML = `<img src="${view.src}" alt="${view.label}" loading="lazy">`;
-      t.addEventListener('click', () => {
-        cfSetMain(view.src, view.label);
-        [...cfThumbs.children].forEach((c, ci) => c.classList.toggle('on', ci === i));
-      });
-      cfThumbs.appendChild(t);
-    });
-  }
-
-  CF_ITEMS.forEach((it, i) => {
-    const s = document.createElement('button');
-    s.className = 'pr-swatch' + (i === 0 ? ' on' : '');
-    s.style.background = `radial-gradient(circle at 32% 28%, #fff6, transparent 55%), ${it.swatch}`;
-    s.setAttribute('aria-label', `${it.name} — $${CF_PRICE.toFixed(2)}`);
-    s.addEventListener('click', () => cfSelectColor(i));
-    cfSwatches.appendChild(s);
-  });
-
-  function cfPaint(){
-    const it = CF_ITEMS[cfIndex];
-    cfRoot.style.setProperty('--pr-accent', it.accent);
-    cfRoot.style.setProperty('--pr-panel',  it.panel);
-    cfRoot.style.setProperty('--pr-wash',   it.wash);
-    cfRoot.style.setProperty('--pr-ghost',  it.ghost);
-    cfRoot.style.setProperty('--pr-shadow', it.shadow);
-    cfBadge.textContent  = `New · ${it.name}`;
-    cfSwName.textContent = it.name;
-    [...cfSwatches.children].forEach((s, i) => s.classList.toggle('on', i === cfIndex));
-  }
-
-  function cfSelectColor(i){
-    if (i === cfIndex) return;
-    cfIndex = i;
-    cfPaint();
-    cfSetMain(CF_ITEMS[i].img, `${CF_ITEMS[i].name} — Capsule Coffee Maker`);
-    cfRenderThumbs(0);
-  }
-
-  document.getElementById('cfQtyMinus').addEventListener('click', () => { cfQty = Math.max(1, cfQty - 1); cfQtyVal.textContent = cfQty; });
-  document.getElementById('cfQtyPlus').addEventListener('click',  () => { cfQty = Math.min(9, cfQty + 1); cfQtyVal.textContent = cfQty; });
-
-  /* Add to Bag → the existing cart drawer + Shopify checkout permalink.
-     addToCart() refuses (and toasts) if the key/size has no live variant. */
-  document.getElementById('cfBuy').addEventListener('click', () => {
-    addToCart(CF_ITEMS[cfIndex].key, CF_SIZE, cfQty);
-  });
-
-  cfPaint();
-  cfRenderThumbs(0);
-  cfSetMain(CF_ITEMS[0].img, 'Porcelain White — Capsule Coffee Maker');
-})();
-</script>
-
-
-<script>
-/* ---- UGC video carousel (center-focus shuffle, Shopify checkout) ---- */
-(function(){
-  "use strict";
-
-  /* ---------------------------------------------------------------------
-     UGC CLIPS
-     `color` is a colourway key from assets/vc-shop.js — it drives the card's
-     product chip, the quick-add (+) button and the link to the product page.
-
-     Product titles are the REAL product names (Portable Blender / Soft Serve
-     Maker), never the brand + colour, so a card can't read as if "voltecharged"
-     were the product.
-
-     DONE (2026-09-17): the soft-serve harvest is finished. 25 clips were
-     downloaded, 5 kept, 20 rejected (verdicts in
-     assets/ugc/UGC-SOURCES.json). The 3 best KEEP clips are wired to UGC_MIX
-     below and are interleaved between the blender clips by interleave().
-     To wire another KEEP clip, append ONE entry to UGC_MIX, e.g.:
-        { video: 'assets/ugc/ugc-softserve-<n>.mp4', color: 'ss-peach' },
-     Files are numbered 1-5 with NO zero padding, so the real names are
-     ugc-softserve-1.mp4 ... ugc-softserve-5.mp4. (There is no
-     ugc-softserve-01.mp4: that name was an abandoned test artifact, a byte
-     copy of ugc2.mp4 -- never wire it.)
-     Nothing else needs editing: UGC_MIX is interleaved evenly between the
-     blender clips (never replacing them), the chip renders "Soft Serve Maker",
-     the info click opens soft-serve.html and + quick-adds that colourway.
-     NEVER add a clip whose verdict is `reject`.
-  --------------------------------------------------------------------- */
-  var UGC_MIX = [
-    { video: "assets/ugc/ugc-softserve-5.mp4", color: "ss-peach", caption: "Dessert on demand" },
-    { video: "assets/ugc/ugc-softserve-3.mp4", color: "ss-lightblue", caption: "Made in the cup, not the freezer" },
-    { video: "assets/ugc/ugc-softserve-1.mp4", color: "ss-pink", caption: "Every night became dessert night" }
-  ];
-
-  var BLENDER_CLIPS = [
-    { video: 'assets/ugc/ugc1.mp4', color: 'pink' },
-    { video: 'assets/ugc/ugc2.mp4', color: 'white' },
-    { video: 'assets/ugc/ugc3.mp4', color: 'green' },
-    { video: 'assets/ugc/ugc4.mp4', color: 'pink' },
-    { video: 'assets/ugc/ugc5.mp4', color: 'white' },
-    { video: 'assets/ugc/ugc6.mp4', color: 'green' }
-  ];
-
-  /* soft-serve clips land BETWEEN the blender clips, spread evenly — never
-     appended as a block at the end */
-  function interleave(base, mix){
-    var m = mix.length;
-    if (!m) return base.slice();
-    var total = base.length + m, slots = {}, i;
-    for (i = 0; i < m; i++){
-      var t = Math.round(((i + 1) * total) / (m + 1)) - 1;   // ideal slot in the final list
-      t = Math.max(0, Math.min(total - 1, t));
-      while (slots[t] !== undefined) t++;                     // never overwrite
-      slots[t] = mix[i];
-    }
-    var out = [], bi = 0;
-    for (var j = 0; j < total; j++) out.push(slots[j] !== undefined ? slots[j] : base[bi++]);
-    return out;
-  }
-  var ITEMS = interleave(BLENDER_CLIPS, UGC_MIX);
-  if (UGC_MIX.length) document.getElementById('ugc').dataset.mixed = '1';
-
-  var ICON = {
-    play:  '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',
-    pause: '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>',
-    muted: '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3l2.7-2.7-1.4-1.4L15 10.6l-2.8-2.7-1.4 1.4L13.6 12l-2.8 2.7 1.4 1.4L15 13.4l2.8 2.7 1.4-1.4z"/></svg>',
-    unmuted: '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13 3a4 4 0 00-2-3.5v7A4 4 0 0016 12zm-2-7.7v2.1a6 6 0 010 11.2v2.1A8 8 0 0014 4.3z"/></svg>'
-  };
-
-  var stage = document.getElementById('ugcStage');
-  if (!stage || !ITEMS.length) return;
-
-  var n = ITEMS.length, active = Math.floor(n / 2), timer = null, cards = [];
-
-  ITEMS.forEach(function(it, i){
-    var card = document.createElement('div');
-    card.className = 'ugc-card';
-
-    var video = document.createElement('video');
-    video.src = it.video;
-    video.muted = true; video.loop = true; video.playsInline = true;
-    video.setAttribute('playsinline', ''); video.setAttribute('muted', '');
-    video.autoplay = true;
-    card.appendChild(video);
-
-    var scrim = document.createElement('div');
-    scrim.className = 'ugc-scrim';
-    card.appendChild(scrim);
-
-    var controls = document.createElement('div');
-    controls.className = 'ugc-controls';
-    var muteBtn = document.createElement('button');
-    muteBtn.className = 'ugc-btn'; muteBtn.type = 'button';
-    muteBtn.innerHTML = ICON.muted;
-    var playBtn = document.createElement('button');
-    playBtn.className = 'ugc-btn'; playBtn.type = 'button';
-    playBtn.innerHTML = ICON.pause;
-    controls.appendChild(muteBtn);
-    controls.appendChild(playBtn);
-    card.appendChild(controls);
-
-    /* real product data (name, thumb, price, page) from the shared shop core */
-    var pItem  = VC.ITEMS[it.color];
-    var pProd  = pItem ? VC.PRODUCTS[pItem.product] : null;
-    /* a UGC clip whose colour key is not a registered colourway used to render
-       as if it were the blender — say so out loud instead */
-    if (!pItem) console.warn('[voltecharged] UGC clip colour "' + it.color +
-                             '" is not a registered colourway — showing the fallback card.');
-    var pInfo  = pItem
-      ? { img: pItem.img, title: pItem.productTitle,
-          sub: pItem.name + ' \u00b7 $' + pItem.price.toFixed(2), page: pItem.page }
-      : { img: 'assets/blender-pink.png', title: 'Portable Blender', sub: '$49.99', page: 'blender.html' };
-    var prod = document.createElement('div');
-    prod.className = 'ugc-product';
-    prod.setAttribute('role', 'link');
-    prod.setAttribute('tabindex', '0');
-    prod.setAttribute('aria-label', 'View the ' + pInfo.title + ' product page');
-    prod.innerHTML =
-      '<img alt="" src="' + pInfo.img + '">' +
-      '<span class="info"><span class="pname">' + pInfo.title + '</span>' +
-      '<span class="pprice">' + pInfo.sub + '</span></span>' +
-      '<button class="padd" type="button" aria-label="Add ' + pInfo.title + ' to cart">+</button>';
-    card.appendChild(prod);
-    stage.appendChild(card);
-
-    var rec = { el: card, video: video, muteBtn: muteBtn, playBtn: playBtn, prod: prod, color: it.color };
-    cards.push(rec);
-
-    /* + quick-adds THIS colourway — no navigation, real variant id or nothing */
-    prod.querySelector('.padd').addEventListener('click', function(e){
-      e.stopPropagation();
-      if (!pProd) { VC.toast('This product is not orderable yet.'); return; }
-      VC.addToCart(rec.color, pProd.sizes[0].id, 1);
-    });
-
-    /* the card's product info opens that product's page */
-    function openProductPage(e){
-      e.stopPropagation();
-      if (pInfo.page) window.location.href = pInfo.page;
-    }
-    prod.querySelector('.info').addEventListener('click', openProductPage);
-    prod.addEventListener('keydown', function(e){
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openProductPage(e); }
-    });
-
-    card.addEventListener('click', function(e){
-      if (e.target.closest('.ugc-controls') || e.target.closest('.ugc-product')) return;
-      if (i !== active){ active = i; refresh(); restart(); }
-    });
-
-    muteBtn.addEventListener('click', function(e){
-      e.stopPropagation();
-      var v = cards[active].video;
-      v.muted = !v.muted;
-      muteBtn.innerHTML = v.muted ? ICON.muted : ICON.unmuted;
-    });
-
-    playBtn.addEventListener('click', function(e){
-      e.stopPropagation();
-      var v = cards[active].video;
-      if (v.paused){ v.play(); playBtn.innerHTML = ICON.pause; start(); }
-      else { v.pause(); playBtn.innerHTML = ICON.play; stop(); }
-    });
-  });
-
-  function layout(){
-    var w = cards[0].el.offsetWidth || 300, spacing = w * 0.97;
-    cards.forEach(function(c, i){
-      var o = i - active;
-      if (o > n/2) o -= n; if (o < -n/2) o += n;
-      var lvl = Math.abs(o), scale = lvl === 0 ? 1 : lvl === 1 ? 0.82 : 0.66;
-      c.el.style.transform = 'translate(-50%,-50%) translateX(' + (o * spacing) + 'px) scale(' + scale + ')';
-      c.el.style.opacity = lvl > 2 ? '0' : '1';
-      c.el.style.zIndex = String(20 - lvl);
-      c.el.style.pointerEvents = lvl > 2 ? 'none' : 'auto';
-      c.el.classList.toggle('active', lvl === 0);
-    });
-  }
-
-  function refresh(){
-    layout();
-    cards.forEach(function(c, i){
-      if (i === active){
-        c.playBtn.innerHTML = c.video.paused ? ICON.play : ICON.pause;
-        c.muteBtn.innerHTML = c.video.muted ? ICON.muted : ICON.unmuted;
-        var pr = c.video.play(); if (pr && pr.catch) pr.catch(function(){});
-      } else { c.video.muted = true; }
-    });
-  }
-
-  function next(){ active = (active + 1) % n; refresh(); }
-  function start(){ stop(); timer = setInterval(next, 5000); }
-  function stop(){ if (timer){ clearInterval(timer); timer = null; } }
-  function restart(){ start(); }
-
-  window.addEventListener('resize', layout, { passive: true });
-  refresh();
-  start();
-})();
-</script>
-
+<main>
+  <section class="hero" id="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow">Portable appliances, considered</span>
+        <h1 class="display">Blend in colour.<br><em>Live in motion.</em></h1>
+        <p class="lede">Three small machines for a small kitchen. A blender, a soft-serve maker and a cordless espresso maker — built to earn their counter space, coloured to enjoy.</p>
+
+        <div class="hero-tabs" id="heroTabs" role="group" aria-label="Choose a product"></div>
+
+        <div class="hero-buy">
+          <div class="hero-price"><span class="now" id="heroPrice">$49.99</span><span class="was" id="heroWas" hidden>$65.99</span></div>
+          <a class="btn" id="heroCta" href="blender.html">Shop the blender <svg class="arw" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        </div>
+        <p class="hero-ship">Ships from Texas · 30-day money-back guarantee · secure Shopify checkout</p>
+
+        <div class="swatches" id="heroSwatches" role="group" aria-label="Choose a colour"></div>
+        <p class="meta" style="margin-top:10px"><span id="heroSwatchName">Blush Pink</span></p>
+      </div>
+
+      <div class="hero-stage">
+        <div class="stage" id="heroStage" style="--stage:#F4DEE1">
+          <img class="stage-img on" id="heroImg" src="assets/p/blender-pink.webp" alt="Portable Blender — Blush Pink" width="900" height="900">
+          <span class="stage-tag" id="heroTag">380 / 420 ml</span>
+        </div>
+        <div class="stage-nav">
+          <button type="button" data-step="-1" aria-label="Previous colour"><svg viewBox="0 0 16 16" fill="none"><path d="M10 3 5 8l5 5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button type="button" data-step="1" aria-label="Next colour"><svg viewBox="0 0 16 16" fill="none"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="proof">
+    <div class="wrap proof-in">
+      <div class="proof-item"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M1.5 5.5h9v8h-9zM10.5 8.5h4l3 3v3h-7z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="5" cy="15.5" r="1.6" stroke="currentColor" stroke-width="1.3"/><circle cx="14" cy="15.5" r="1.6" stroke="currentColor" stroke-width="1.3"/></svg><span>Ships from Texas, USA</span></div>
+      <div class="proof-item"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.2 16 4.6v5.1c0 3.6-2.4 6.6-6 8.1-3.6-1.5-6-4.5-6-8.1V4.6L10 2.2Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M7 10.2 9.2 12.4 13 8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>30-day money-back guarantee</span></div>
+      <div class="proof-item"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10.5 8 14.5 16 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Secure checkout via Shopify</span></div>
+      <div class="proof-item"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="2.2" y="4.2" width="15.6" height="11.6" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="m3 5.5 7 5.3 7-5.3" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span>support@voltecharged.com</span></div>
+    </div>
+  </div>
+
+  <section class="sec" id="collection">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="txt">
+          <span class="eyebrow">The collection</span>
+          <h2 class="h2">Three machines.<br><em>One small counter.</em></h2>
+        </div>
+        <p class="side">Every unit is $49.99. The colourways are real, the stock is live, and checkout runs through Shopify — no cart theatre.</p>
+      </div>
+      <div class="grid-3">
+      <a class="card" href="blender.html" data-reveal data-d="0">
+        <div class="card-media" style="--tint:#F4DEE1">
+          <span class="card-badge">Bestseller</span>
+          <img src="assets/p/blender-pink.webp" alt="Portable Blender" loading="lazy" width="900" height="900">
+        </div>
+        <div class="card-body">
+          <div>
+            <div class="card-title"><span class="ic" style="--i:url(brand/icon-blender.svg)"></span>Portable Blender</div>
+            <div class="card-sub">200 W · six blades · USB-C<br>380 or 420 ml</div>
+          </div>
+          <div class="card-price">$49.99</div>
+        </div>
+        <div class="card-foot"><span>200 W · 18,000 RPM · USB-C · 380 / 420 ml</span><span class="go">Shop <svg class="arw" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+      </a>
+      <a class="card" href="soft-serve.html" data-reveal data-d="1">
+        <div class="card-media" style="--tint:#F7E3D9">
+          <span class="card-badge">New</span>
+          <img src="assets/p/softserve-peach.webp" alt="Soft Serve Maker" loading="lazy" width="900" height="900">
+        </div>
+        <div class="card-body">
+          <div>
+            <div class="card-title"><span class="ic" style="--i:url(brand/icon-softserve.svg)"></span>Soft Serve Maker</div>
+            <div class="card-sub">500 ml batch · about 15 min<br>No ice, no salt</div>
+          </div>
+          <div class="card-price">$49.99<s>$65.99</s></div>
+        </div>
+        <div class="card-foot"><span>500 ml · ~15 min · one button</span><span class="go">Shop <svg class="arw" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+      </a>
+      <a class="card" href="coffee.html" data-reveal data-d="2">
+        <div class="card-media" style="--tint:#EFE9DE">
+          <span class="card-badge">New</span>
+          <img src="assets/p/coffee-porcelain-white.webp" alt="Capsule Coffee Maker" loading="lazy" width="900" height="900">
+        </div>
+        <div class="card-body">
+          <div>
+            <div class="card-title"><span class="ic" style="--i:url(brand/icon-coffee.svg)"></span>Capsule Coffee Maker</div>
+            <div class="card-sub">Cordless · hot &amp; cold<br>0.5 L tank</div>
+          </div>
+          <div class="card-price">$49.99<s>$65.99</s></div>
+        </div>
+        <div class="card-foot"><span>Cordless · hot & cold · capsules</span><span class="go">Shop <svg class="arw" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+      </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" style="padding-top:0">
+    <div class="wrap">
+      <div class="ed-grid">
+        <figure class="ed-item" data-reveal>
+          <div class="ed-media"><img src="assets/life-blender.webp" alt="Portable blender on a travertine counter with strawberries and linen" loading="lazy" width="1024" height="1024"></div>
+          <figcaption class="ed-cap"><h3>Morning, blended</h3><p>Frozen fruit and ice, straight from the cup.</p></figcaption>
+        </figure>
+        <figure class="ed-item" data-reveal data-d="1">
+          <div class="ed-media"><img src="assets/life-softserve.webp" alt="Soft serve maker with a bowl of strawberry soft serve" loading="lazy" width="1024" height="1024"></div>
+          <figcaption class="ed-cap"><h3>Fifteen minutes, no ice</h3><p>500 ml of soft serve from a bowl kept in the freezer.</p></figcaption>
+        </figure>
+        <figure class="ed-item" data-reveal data-d="2">
+          <div class="ed-media"><img src="assets/life-coffee.webp" alt="Cordless capsule coffee maker on an oak desk" loading="lazy" width="1024" height="1024"></div>
+          <figcaption class="ed-cap"><h3>Espresso, unplugged</h3><p>Hot or cold, wherever there is a flat surface.</p></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" style="padding-top:0">
+    <div class="wrap split">
+      <div class="split-media" data-reveal>
+        <img src="assets/detail-softserve.webp" alt="Close detail of the soft serve maker's single button" loading="lazy" width="1024" height="1024">
+      </div>
+      <div class="split-body" data-reveal data-d="1">
+        <span class="eyebrow">Why the small version</span>
+        <h2 class="h2">Less counter.<br><em>More use.</em></h2>
+        <div class="feat-list">
+          <div class="feat"><span class="n">01</span><div><h3>A pint, not a gallon</h3><p>500 ml of soft serve is enough for two and fits a freezer shelf. The blender is a bottle you drink from. The coffee maker is a stand and a cylinder.</p></div></div>
+          <div class="feat"><span class="n">02</span><div><h3>Nothing needs an outlet</h3><p>The blender charges over USB-C. The coffee maker runs at 36 V or below on its own battery. Only the soft-serve maker plugs in — at 12 W.</p></div></div>
+          <div class="feat"><span class="n">03</span><div><h3>Colour you keep out</h3><p>Three colourways for the blender, four for soft serve, five for coffee. All of them live, all of them $49.99.</p></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="compare" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="txt">
+          <span class="eyebrow">Side by side</span>
+          <h2 class="h2">Which one first?</h2>
+        </div>
+        <p class="side">Same price, different jobs. The honest difference is what you want to make.</p>
+      </div>
+      <div class="cmp-wrap">
+        <div class="cmp-scroll">
+          <table class="cmp">
+            <thead>
+              <tr>
+                <th scope="col">Spec</th>
+                <th scope="col"><a href="blender.html"><span class="ic" style="--i:url(brand/icon-blender.svg)"></span>Blender</a></th>
+                <th scope="col"><a href="soft-serve.html"><span class="ic" style="--i:url(brand/icon-softserve.svg)"></span>Soft serve</a></th>
+                <th scope="col"><a href="coffee.html"><span class="ic" style="--i:url(brand/icon-coffee.svg)"></span>Coffee</a></th>
+              </tr>
+            </thead>
+            <tbody><tr><th scope='row'>Price</th><td><strong>$49.99</strong></td><td><strong>$49.99</strong> <s style='color:var(--muted-2)'>$65.99</s></td><td><strong>$49.99</strong> <s style='color:var(--muted-2)'>$65.99</s></td></tr><tr><th scope='row'>Capacity</th><td>380 or 420 ml</td><td>500 ml per batch</td><td>0.5 L tank · 6–10 cups</td></tr><tr><th scope='row'>Power</th><td>200 W · USB-C rechargeable</td><td>12 W · AC, US plug</td><td>≤36 V · cordless</td></tr><tr><th scope='row'>Colours</th><td>3</td><td>4</td><td>5</td></tr><tr><th scope='row'>Best for</th><td>Smoothies, iced coffee, frozen fruit</td><td>Soft serve, sorbet, frozen yoghurt</td><td>Espresso at a desk or campsite</td></tr><tr><th scope='row'></th><td><a class="txtlink" href="blender.html">Shop <svg class="arw" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></td><td><a class="txtlink" href="soft-serve.html">Shop <svg class="arw" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></td><td><a class="txtlink" href="coffee.html">Shop <svg class="arw" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="faq" style="padding-top:0">
+    <div class="wrap faq">
+      <div>
+        <span class="eyebrow">Questions</span>
+        <h2 class="h2" style="margin-top:14px">Before you<br><em>order.</em></h2>
+        <p class="meta" style="margin-top:18px;max-width:30ch">Still unsure? Email <a href="mailto:support@voltecharged.com" style="text-decoration:underline;text-underline-offset:3px">support@voltecharged.com</a>.</p>
+      </div>
+      <div class="acc"><details><summary>Where do orders ship from?<span class='pm'></span></summary><div class='ans'>Every order ships from Texas, USA. Delivery estimates are shown at checkout and are not guaranteed.</div></details><details><summary>What is the returns policy?<span class='pm'></span></summary><div class='ans'>There is a 30-day money-back guarantee from the date of delivery. Email support@voltecharged.com within 30 days, and send the item back in like-new condition with its original packaging where possible.</div></details><details><summary>How does checkout work?<span class='pm'></span></summary><div class='ans'>Checkout, payment and order management run through Shopify and its payment partners, including Shop Pay and Apple Pay. Taxes and shipping are calculated at checkout.</div></details><details><summary>Are the products in stock?<span class='pm'></span></summary><div class='ans'>Yes — every colourway shown on this site is live and orderable. If an option sells out it is removed from the page rather than sold as a backorder.</div></details><details><summary>Is there a warranty?<span class='pm'></span></summary><div class='ans'>The capsule coffee maker carries a 12-month warranty. For the blender or the soft-serve maker, email support@voltecharged.com and we will help.</div></details><details><summary>Can I ask a question before ordering?<span class='pm'></span></summary><div class='ans'>Email support@voltecharged.com. A person answers.</div></details></div>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <div class="wrap cta-in">
+      <h2 class="h2">Start with the <em>blender.</em></h2>
+      <div class="cta-act">
+        <a class="btn" href="blender.html">Shop the blender — $49.99 <svg class="arw" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="btn btn--line" href="#collection">See all three</a>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <a class="brand" href="index.html" aria-label="Voltecharged — home">
+          <img src="assets/brand/mark-light.svg" alt="" width="26" height="26">
+          <span class="wm">voltecharged</span>
+        </a>
+        <p>Small appliances for small kitchens. Designed to earn their counter space, coloured to enjoy.</p>
+      </div>
+      <div class="foot-col">
+        <h4>Shop</h4>
+        <a href="blender.html">Portable Blender</a>
+        <a href="soft-serve.html">Soft Serve Maker</a>
+        <a href="coffee.html">Capsule Coffee Maker</a>
+      </div>
+      <div class="foot-col">
+        <h4>Help</h4>
+        <a href="index.html#faq">FAQ</a>
+        <a href="privacy.html">Privacy policy</a>
+        <a href="terms.html">Terms of service</a>
+      </div>
+      <div class="foot-col">
+        <h4>Contact</h4>
+        <a href="mailto:support@voltecharged.com">support@voltecharged.com</a>
+        <a href="terms.html#shipping">Shipping &amp; returns</a>
+      </div>
+    </div>
+    <div class="foot-bot">
+      <span>© <span data-year>2026</span> Voltecharged. All prices in USD.</span>
+      <div class="pay"><span>Visa</span><span>Mastercard</span><span>Amex</span><span>Shop Pay</span><span>Apple Pay</span></div>
+    </div>
+  </div>
+</footer>
+<script src="assets/vc-shop.js?v=3"></script>
+<script src="assets/vc-ui.js?v=5"></script>
 </body>
+</html>
